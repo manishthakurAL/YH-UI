@@ -39,7 +39,6 @@ public inherited sharing class PermissionEvaluator {
         Boolean isValid = true;
         String recordTypeName = RecordTypeUtility.getRecordTypeDeveloperNameById(CaseDecorator.SOBJECT_TYPE_CASE, record.RecordTypeId);
         CasePermission__mdt permission = CasePermission__mdt.getInstance(recordTypeName);
-
         if (permission != null)  {  
             Boolean grantedByRecordType = false;
             
@@ -111,7 +110,6 @@ public inherited sharing class PermissionEvaluator {
                         WHERE  ( PermissionSetGroupId IN :permissionSetGroupIds OR PermissionSetId IN :permissionSetIds ) 
                                 AND AssigneeId IN :userIds
                                 AND IsActive = true];
-   
         
         for(PermissionSetAssignment anAssignment : psAssignments){
             assigneeIds.add(anAssignment.AssigneeId);

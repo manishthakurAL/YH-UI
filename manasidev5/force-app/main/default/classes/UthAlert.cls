@@ -30,6 +30,23 @@ public class UthAlert {
         );
     }
 
+     public static Alert__c buildTenancyAlert(Id tenancyId, String category, String subCategory){
+        return new Alert__c(
+            Type__c = AlertDecorator.TYPE_TENANCY,
+            Tenancy__c = tenancyId,
+            StartDate__c = system.today(),
+            Notes__c = 'Test notes',
+            Category__c = category,
+            SubCategory__c = subCategory
+        );
+    }
+
+    public static List<Alert__c> getAlertId(Id alertId){
+        return Database.query('SELECT '+
+                String.join(new List<String>(Alert__c.getSObjectType().getDescribe().fields.getMap().keySet()), ',')
+                + ' FROM Alert__c WHERE Id = :alertId');
+    }
+
     public static List<Alert__c> getAll(){
         return Database.query('SELECT '+
                 String.join(new List<String>(Alert__c.getSObjectType().getDescribe().fields.getMap().keySet()), ',')
@@ -59,6 +76,12 @@ public class UthAlert {
                 String.join(new List<String>(Alert__c.getSObjectType().getDescribe().fields.getMap().keySet()), ',')
                 + ' FROM Alert__c WHERE Property__c = :propertyId AND Category__c = :category AND SubCategory__c = :subCategory Order By CreatedDate DESC');
     }    
+
+    public static List<Alert__c> getAllByCaseIdAndSubCategory(Id caseId, String subCategory){
+        return Database.query('SELECT '+
+                String.join(new List<String>(Alert__c.getSObjectType().getDescribe().fields.getMap().keySet()), ',')
+                + ' FROM Alert__c WHERE Case__c = :caseId AND SubCategory__c = :subCategory');
+    }
 
     public static List<Alert__c> getAllByAdvocateId(String advocateId){
         return Database.query('SELECT '+

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+    <isExposed>true</isExposed>
+    <description>Embeds an iframe with dynamic ID and wpm parameters</description>
+    <targets>
+        <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <property name="profileId" type="String" label="Profile ID" description="Value passed as the ID parameter in the iframe URL"/>
+            <property name="wpm" type="String" label="WPM" description="Value passed as the wpm parameter in the iframe URL"/>
+            <property name="portalRepairsEmail" type="String" label="Email Parameter (deprecated, unused)" description="No longer used by the component. Kept because older SF_Report_A_Repair flow versions still reference it."/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

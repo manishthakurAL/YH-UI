@@ -1,0 +1,12 @@
+{
+  "activeViewId" : "3aa7ca8b-fe83-429d-82ef-dee388f66f51",
+  "appPageId" : "d04aea56-4f43-43c1-9949-35f46786f71a",
+  "configurationTags" : [ ],
+  "devName" : "appointment_assistant__c",
+  "id" : "3929602d-cbd7-46ed-a824-a33aefb1d12d",
+  "label" : "Appointment Assistant",
+  "pageAccess" : "Public",
+  "routeType" : "custom-appointmentassistant",
+  "type" : "route",
+  "urlPrefix" : "appointment-assistant"
+}

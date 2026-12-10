@@ -9,8 +9,8 @@ public without sharing class TA_Case_BIU_GeneralEnquiryTypeMapping implements Tr
             }
         }
 
-        if(!newList.isEmpty()){
-            new CaseGeneralEnquiryTypeMappingService(newList).execute();
+        if(!newCaseList.isEmpty()){
+            new CaseGeneralEnquiryTypeMappingService(newCaseList).execute();
         }
     }
 

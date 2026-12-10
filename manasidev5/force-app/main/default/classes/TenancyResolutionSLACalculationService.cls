@@ -6,7 +6,7 @@ public class TenancyResolutionSLACalculationService {
         this.startDateTime = System.now();
     }
     
-    @TestVisible 
+    @TestVisible
     private TenancyResolutionSLACalculationService(DateTime startDateTime){
         this.startDateTime = startDateTime;
     }

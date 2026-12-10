@@ -94,4 +94,30 @@ public with sharing class TA_Case_AU_CaseWorkOrderLinkTest {
         Assert.areEqual(cases[1].Id ,UthWorkOrder.getAllWOsWithSAs()[0].CaseId, 'Case should be associated to the work order');
         Assert.areEqual(cases[2].Id ,UthWorkOrder.getAllWOsWithSAs()[2].CaseId, 'Case should be associated to the work order');
     }
+
+    @isTest
+    static void linkHazardCaseToWorkOrder(){
+        Case hazardCase = UthCase.createAwaabsLawHazardCaseWithJobNumbers(UthContact.getAll()[0].Id, null, null);
+        Test.startTest();
+            UthCase.setOrchardJobNumber(hazardCase, '123456');
+            updateHazardCase(hazardCase);
+        Test.stopTest();
+        Assert.areEqual(hazardCase.Id ,UthWorkOrder.getAllWOsWithSAs()[0].CaseId, 'Hazard case should be associated to the work order');
+    }
+
+    @isTest
+    static void linkHazardCaseToWorkOrderFurtherWorksNumber(){
+        Case hazardCase = UthCase.createAwaabsLawHazardCaseWithJobNumbers(UthContact.getAll()[0].Id, null, null);
+        Test.startTest();
+            UthCase.setFurtherWorksJobNumber(hazardCase, '3456,7890');
+            updateHazardCase(hazardCase);
+        Test.stopTest();
+        Assert.areEqual(hazardCase.Id ,UthWorkOrder.getAllWOsWithSAs()[1].CaseId, 'Hazard case should be associated to the work order');
+    }
+
+    private static void updateHazardCase(Case hazardCase){
+        MetadataTriggerHandler.bypass(TA_Case_BU_ValidateUserPermissions.class.getName());
+        update hazardCase;
+        MetadataTriggerHandler.clearBypass(TA_Case_BU_ValidateUserPermissions.class.getName());
+    }
 }

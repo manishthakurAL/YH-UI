@@ -15,7 +15,7 @@
         "enableVoting" : true,
         "recordId" : "{!recordId}",
         "showSummaryInArticleContent" : false,
-        "showSummaryInArticleHeader" : false,
+        "showSummaryInArticleHeader" : true,
         "showTitleInArticleHeader" : true,
         "showTopicPills" : false,
         "urlName" : "{!urlName}"

@@ -14,8 +14,29 @@ public with sharing class UthServiceAppointment {
         return sa;
     }
 
+    public static ServiceAppointment create(string woId, String syncDirection){
+        ServiceAppointment sa = new ServiceAppointment();
+        sa.ParentRecordId = woId;
+        sa.SchedStartTime = Datetime.now();
+        sa.Status = ServiceAppointmentDecorator.STATUS_NONE;
+        sa.SchedStartTime = Datetime.now();
+        sa.SchedEndTime = Datetime.now()+1;
+        sa.EarliestStartTime = Datetime.now();
+        sa.DueDate = Datetime.now()+7;
+        sa.LastSynchDirection__c = syncDirection;
+        Insert sa;
+        return sa;
+    }
+
+    public static ServiceAppointment assign(ServiceAppointment saRec, string orchardAppId, string status, string intStatus){
+        saRec.OrchardAppointmentId__c = orchardAppId;
+        saRec.Status = status;
+        saRec.IntegrationStatus__c = intStatus;
+        return saRec;
+    }
+
     public static list<ServiceAppointment> getAll(){
-        return Database.query('SELECT '+
+        return Database.query('SELECT '+ 'WorkType.ApplicableWorkPlan__c' + ',' +
                 String.join(new List<String>(ServiceAppointment.getSObjectType().getDescribe().fields.getMap().keySet()), ',')
                 + ' FROM ServiceAppointment');
     }

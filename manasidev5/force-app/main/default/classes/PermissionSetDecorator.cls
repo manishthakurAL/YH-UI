@@ -49,6 +49,9 @@ public with sharing class PermissionSetDecorator {
     public static final String FSL_RESOURCE_PERMISSIONS = 'FSL_Resource_Permissions'; 
     public static final String YH_CUSTOMERPORTAL_PSG = 'YHCustomerPortalUserPSG'; 
     public static final String YH_CUSTOMERCOMMUNITY_USER_PS = 'FunctionalYHCustomerCommunityUserPS';
+    public static final String PS_CAN_CREATE_AWAABS_HAZARD_AT_NEW = 'CanCreateAwaabsHazardCaseAtNewStagePS'; 
+    public static final String PS_CAN_UPDATE_AWAABS_HAZARD_CASE_AT_NEW = 'CanUpdateAwaabsHazardCaseAtNewStagePS'; 
+    public static final String PS_CAN_UPDATE_AWAABS_HAZARD_CASE = 'CanUpdateAwaabsHazardCasePS';
 
     public static final Id YH_CUSTOMERPORTAL_PSG_ID{
         get{

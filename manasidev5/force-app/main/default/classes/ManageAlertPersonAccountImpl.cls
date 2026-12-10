@@ -189,7 +189,7 @@ public inherited sharing class ManageAlertPersonAccountImpl implements IManageAl
 
         if(!this.existingDisabilityAlertsByContactId.containsKey(contactId)){
             List<String> newDisabilityList = disability!=null? disability.split(';'): new List<String>();
-            addNewDisabilityAlerts(disability.split(';'), contactId);
+            addNewDisabilityAlerts(disability!=null? disability.split(';'): new List<String>(), contactId);
         }else{
             List<String> existingDisabilityList = getExistingDisability(contactId);
             List<String> newDisabilityList = disability!=null? disability.split(';'): new List<String>();

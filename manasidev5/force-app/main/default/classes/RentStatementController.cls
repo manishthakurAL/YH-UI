@@ -1,5 +1,6 @@
 public with sharing class RentStatementController {
 
+    
     private static String getRentPeriodLabel(String chargeFrequency) {
         String rentPeriodLabel = '';
         if (TenancyDecorator.WEEKLY_CHARGE_FREQUENCIES.contains(chargeFrequency)) {

@@ -3,6 +3,7 @@ public with sharing class MfaOtpControllerV2 {
     private static final String LOGOUT_URL = '/secur/logout.jsp';
     private static final String CHANGE_PASSWORD_VALUE = 'changepassword';
     private static final String RETURN_URL_KEY = 'retURL';
+    private static final String LOGINHISTORYID_KEY = 'LoginHistoryId';
 
     public Boolean showEmailOverride { get; private set; }
 
@@ -24,13 +25,33 @@ public with sharing class MfaOtpControllerV2 {
     @TestVisible 
     private Boolean isChangePasswordAttempt { 
         get {
-            this.isChangePasswordAttempt = false;
-            Map<String, String> params = ApexPages.currentPage().getParameters();
-            String retURL = params.containsKey(RETURN_URL_KEY) ? params.get(RETURN_URL_KEY) : null;
-            this.isChangePasswordAttempt = (String.isNotBlank(retURL) && retURL.containsIgnoreCase(CHANGE_PASSWORD_VALUE));
+            if(this.isChangePasswordAttempt == null){
+                this.isChangePasswordAttempt = false;
+                Map<String, String> params = ApexPages.currentPage().getParameters();
+                String retURL = params.containsKey(RETURN_URL_KEY) ? params.get(RETURN_URL_KEY) : null;
+                this.isChangePasswordAttempt = (String.isNotBlank(retURL) && retURL.containsIgnoreCase(CHANGE_PASSWORD_VALUE));
+                if(this.userLoginSessionRecord.IsPasswordResetInitiated__c == TRUE){
+                    this.isChangePasswordAttempt = TRUE;
+                }
+            }
             return this.isChangePasswordAttempt;
         }
         private set; 
+    }
+
+    private UserLoginSession__c userLoginSessionRecord{
+        get{
+            if(this.userLoginSessionRecord == null){
+                List<UserLoginSession__c> sessions = [SELECT Id, IsPasswordResetInitiated__c
+                    FROM UserLoginSession__c 
+                    WHERE LoginHistoryID__c = :this.loginHistoryId LIMIT 1];
+                if(!sessions.isEmpty()){
+                    this.userLoginSessionRecord = !sessions.isEmpty() ? sessions[0] : new UserLoginSession__c();
+                }
+            }
+            return this.userLoginSessionRecord;
+        }
+        private set;
     }
 
     private AuthenticationToken__c verfiedAuthToken {
@@ -63,6 +84,18 @@ public with sharing class MfaOtpControllerV2 {
                 }
             }
             return this.existingAuthToken;
+        }
+        private set;
+    }
+
+    @testVisible
+    private Id loginHistoryId {
+        get {
+            if(this.loginHistoryId == null){
+                Map<String, String> sessionInfo = Auth.SessionManagement.getCurrentSession();
+                this.loginHistoryId = sessionInfo.get(LOGINHISTORYID_KEY);
+            }
+            return this.loginHistoryId;
         }
         private set;
     }
@@ -152,8 +185,19 @@ public with sharing class MfaOtpControllerV2 {
     private AuthenticationTokenService authTokenService;
     OtpService.METHOD methodType;
     MfaTrustedDeviceService mfaTrustedDeviceService;
+    @TestVisible
+    UserLoginSessionService userLoginSessionService;
 
     public MfaOtpControllerV2() {
+        this(null);
+    }
+
+    @TestVisible
+    private MfaOtpControllerV2(Id loginHistoryId) {
+        if(loginHistoryId != null){
+            this.loginHistoryId = loginHistoryId;
+        }
+        this.userLoginSessionService =  new UserLoginSessionService(this.loginHistoryId).linkUser(this.currentUser.Id);
         this.mfaTrustedDeviceService = new MfaTrustedDeviceService();
 
         if(!this.mfaTrustedDeviceService.isTrustedDevice){
@@ -180,11 +224,23 @@ public with sharing class MfaOtpControllerV2 {
         PageReference PageReference;
         if( this.isChangePasswordAttempt ){
             this.mfaTrustedDeviceService.revokeTrustDeviceOnResetPassword();
-        }
-        else if (this.mfaTrustedDeviceService.isTrustedDevice && !this.isChangePasswordAttempt ) {
+            this.userLoginSessionService
+                .stage1Status(UserLoginSessionDecorator.STAGE1_PASSWORD_RESET)
+                .userPasswordResetInitiated()
+                .createUserLoginSession();
+        } else if(!this.isChangePasswordAttempt && (this.isUserAccountLockedDueToMaxAttempts() || this.isUserAccountLockedDueToReSendLimit())){
+            this.userLoginSessionService
+                .stage2Status(UserLoginSessionDecorator.STAGE2_MFA_LOCKED)
+                .linkAuthenticationToken(this.existingAuthToken.Id)
+                .createUserLoginSession();
+        } else if (this.mfaTrustedDeviceService.isTrustedDevice && !this.isChangePasswordAttempt ) {
             this.mfaTrustedDeviceService.updateTrustedDevice();
             this.isTrustedDeviceChecked = true;
             
+            this.userLoginSessionService
+                .linkCustomerTrustedDevice( this.mfaTrustedDeviceService.trustedDevice.Id)
+                .stage2Status(UserLoginSessionDecorator.STAGE2_BYPASS_TRUSTED)
+                .createUserLoginSession();
             PageReference = Auth.SessionManagement.finishLoginFlow();
         }
         return PageReference;
@@ -301,6 +357,14 @@ public with sharing class MfaOtpControllerV2 {
     public PageReference sendCode(){
         if(this.reachedResendLimit()){
             this.sessionLockedDueToResendLimit();
+            this.userLoginSessionService
+                .linkAuthenticationToken(this.currentAuthToken.Id)
+                .stage2Status(UserLoginSessionDecorator.STAGE2_MFA_LOCKED);
+            if( this.isChangePasswordAttempt ){
+                this.userLoginSessionService
+                    .stage2Status(UserLoginSessionDecorator.STAGE2_PASSWORD_RESET_MFA_LOCKED); 
+            }
+            this.userLoginSessionService.createUserLoginSession();
         } else {
             if(this.selectedMethod != null && (this.selectedMethod == OtpService.METHOD.EMAIL.name() || this.selectedMethod == OtpService.METHOD.SMS.name())){
                 String contactPoint;
@@ -328,6 +392,15 @@ public with sharing class MfaOtpControllerV2 {
                             Label.OtpCodeSendSuccessMessage
                         )
                     );
+                    this.userLoginSessionService
+                        .linkAuthenticationToken(this.currentAuthToken.Id)
+                        .stage2Status(UserLoginSessionDecorator.STAGE2_MFA_PENDING);
+
+                    if( this.isChangePasswordAttempt ){
+                        this.userLoginSessionService
+                            .stage2Status(UserLoginSessionDecorator.STAGE2_PASSWORD_RESET_MFA_PENDNG); 
+                    }
+                    this.userLoginSessionService.createUserLoginSession();
                 } catch (Exception e){
                     ApexPages.addMessage(
                         new ApexPages.Message(
@@ -364,8 +437,8 @@ public with sharing class MfaOtpControllerV2 {
         Integer remaining = Math.max(0, this.ttlInSeconds - elapsed); 
         if (remaining > 0) {
             this.ttlRemaining = remaining;
-        } 
-        
+        }
+
         if (String.isBlank(this.otpEntered)) {
             ApexPages.addMessage(
                 new ApexPages.Message(
@@ -392,9 +465,22 @@ public with sharing class MfaOtpControllerV2 {
 
             if(this.verificationSucceeded){
                 this.currentAuthToken = authTokenService.authTokenVerified();
+                this.userLoginSessionService
+                    .linkAuthenticationToken(this.currentAuthToken.Id)
+                    .stage2Status(UserLoginSessionDecorator.STAGE2_MFA_SUCCESS);
+
                 if(this.isTrustedDeviceChecked == true){
                     this.mfaTrustedDeviceService.establishTrust();
+                    this.userLoginSessionService.linkCustomerTrustedDevice(this.mfaTrustedDeviceService.trustedDevice.Id);
                 }
+
+                if( this.isChangePasswordAttempt ){
+                    this.userLoginSessionService
+                        .stage2Status(UserLoginSessionDecorator.STAGE2_PASSWORD_RESET_MFA_SUCCESS)
+                        .userPasswordResetInitiated(); 
+                }
+                this.userLoginSessionService.createUserLoginSession();
+                
                 PageReference = Auth.SessionManagement.finishLoginFlow();
             } else {
                 Integer remainingAttempts = customPortalSettings.maxOTPAttempts - this.currentAttempt;
@@ -403,8 +489,29 @@ public with sharing class MfaOtpControllerV2 {
                     this.isAccountLocked = true;
                     this.mfaTrustedDeviceService.revokeTrustDeviceOnAccountLockout(CustomerTrustedDeviceDecorator.ACCOUNT_LOCKED_MFA_REVOKE_REASON, UserInfo.getUserId());
                     this.userAccountLockedValidation(this.currentAuthToken);
+
+                    this.userLoginSessionService
+                        .linkAuthenticationToken(this.currentAuthToken.Id)
+                        .stage2Status(UserLoginSessionDecorator.STAGE2_MFA_LOCKED);
+                    if( this.isChangePasswordAttempt ){
+                        this.userLoginSessionService
+                            .userPasswordResetInitiated()
+                            .stage2Status(UserLoginSessionDecorator.STAGE2_PASSWORD_RESET_MFA_LOCKED); 
+                    }
+                    this.userLoginSessionService.createUserLoginSession();
                 } else {
                     this.currentAuthToken = authTokenService.incrementToken();
+                    this.userLoginSessionService
+                        .linkAuthenticationToken(this.currentAuthToken.Id)
+                        .stage2Status(UserLoginSessionDecorator.STAGE2_MFA_PENDING);
+
+                    if( this.isChangePasswordAttempt ){
+                        this.userLoginSessionService
+                            .stage2Status(UserLoginSessionDecorator.STAGE2_PASSWORD_RESET_MFA_FAILED)
+                            .userPasswordResetInitiated(); 
+                    }
+                    this.userLoginSessionService.createUserLoginSession();
+
                     String remainingAttemptMergeValue = String.ValueOf(remainingAttempts + 1);
                     ApexPages.addMessage(
                         new ApexPages.Message(

@@ -25,6 +25,18 @@
     "trustedSiteName" : "www.googletagmanager.com",
     "trustedSiteUrl" : "https://www.googletagmanager.com/gtag/js",
     "type" : "trustedSitesForScripts"
+  }, {
+    "id" : "b42ac10f-2525-4daa-b3d3-338cb7dafe03",
+    "isActive" : true,
+    "trustedSiteName" : "Google tag manager",
+    "trustedSiteUrl" : "https://www.googletagmanager.com/gtm.js",
+    "type" : "trustedSitesForScripts"
+  }, {
+    "id" : "9acd488a-f8e5-4243-870c-7f4a11aee273",
+    "isActive" : true,
+    "trustedSiteName" : "civic computing",
+    "trustedSiteUrl" : "https://cc.cdn.civiccomputing.com/9/cookieControl-9.x.min.js",
+    "type" : "trustedSitesForScripts"
   } ],
   "type" : "site"
 }

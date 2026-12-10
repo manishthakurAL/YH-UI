@@ -44,7 +44,7 @@ public inherited sharing class MetadataTriggerHandler extends TriggerBase implem
 	);
 	private static final String RELATIONSHIP_SUFFIX = '__r';
 	@TestVisible
-	private static Set<String> bypassedActions = new Set<String>();
+	public static Set<String> bypassedActions = new Set<String>();
 	@TestVisible
 	private static Selector selector = new Selector();
 	@TestVisible
@@ -54,10 +54,12 @@ public inherited sharing class MetadataTriggerHandler extends TriggerBase implem
 	private static FinalizerHandler finalizerHandler = new FinalizerHandler();
 
 	public static void bypass(String actionName) {
+		system.debug('YH LOGS ADD BYPASSED MetadataTriggerHandler actionName = ' + actionName);
 		MetadataTriggerHandler.bypassedActions.add(actionName);
 	}
 
 	public static void clearBypass(String actionName) {
+		system.debug('YH LOGS CLEAR BYPASSED MetadataTriggerHandler actionName = ' + actionName);
 		MetadataTriggerHandler.bypassedActions.remove(actionName);
 	}
 

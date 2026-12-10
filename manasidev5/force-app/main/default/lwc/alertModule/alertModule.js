@@ -4,6 +4,7 @@ import { getRecord } from 'lightning/uiRecordApi';
 import ALERT_ICONS from '@salesforce/resourceUrl/YHicons';
 import USER_ID from '@salesforce/user/Id';
 import getAllConfigs from '@salesforce/apex/AlertController.getAllConfigs';
+import AlertPropertyService from 'c/alertPropertyService';
 
 const WORKORDER_FIELDS = ['WorkOrder.Id', 'WorkOrder.Property__c'];
 
@@ -32,7 +33,7 @@ export default class AlertModule extends LightningElement {
 
     disconnectedCallback() {}
 
-    @wire(getAllConfigs)
+    @wire(getAllConfigs, { viewType: 'Work Order View' })
     wiredGetConfig({ error, data }) {
         if (data) {
             this.isConfigLoaded = true;
@@ -56,22 +57,28 @@ export default class AlertModule extends LightningElement {
     }
 
     @wire(graphql, {
-        query: '$workOrderQuery',
-        variables: '$workOrderId'
+        query: '$propertyContextQuery',
+        variables: '$propertyContextVariables'
     })
-    GetWorkOrderResult({ data, errors }) {
+    getPropertyContextResult({ data, errors }) {
         if (data) {
-            this.propertyId = data.uiapi.query.WorkOrder.edges[0]?.node.Property__c?.value;
-        } else {
-            console.error('###GetWorkOrder-error:', errors);
+            let propId = AlertPropertyService.getPropertyId(this.recordId, data);
+            if (!propId) {
+                this.hasError = true;
+                this.errorMessage = 'Property ID is not available. Unable to fetch alerts.';
+                this.isLoading = false;
+                return;
+            }
+            this.propertyId = propId;
+        } else if (errors) {
+            console.error('Property Context Error', errors);
             this.errors = errors;
         }
-        
     }
 
     @wire(graphql, {
         query: '$alertQuery',
-        variables: '$workOrderPropertyId'
+        variables: '$varPropertyId'
     })
     GetAlertResult({ data, errors }) {
         if (data) {
@@ -91,7 +98,7 @@ export default class AlertModule extends LightningElement {
 
     @wire(graphql, {
         query: '$alertMapQuery',
-        variables: '$workOrderPropertyId'
+        variables: '$varPropertyId'
     })
     GetAlertMapResult({ data, errors }) {
         if (data) {   
@@ -108,12 +115,8 @@ export default class AlertModule extends LightningElement {
             this.errors = errors;
         }
     }
-
-    get workOrderId() {
-        return { workOrderId: this.recordId }
-    }
-
-    get workOrderPropertyId() {
+    
+    get varPropertyId() {
         return { propertyId: this.propertyId }
     }
 
@@ -151,6 +154,7 @@ export default class AlertModule extends LightningElement {
                     subcategory: node.SubCategory__c?.value || '',
                     note: node.Notes__c?.value || '',
                     startDate: this.formatDate(node.StartDate__c?.value) || new Date().addDays(-999),
+                    startDateRaw: node.StartDate__c?.value,
                     endDate: this.formatDate(node.EndDate__c?.value),
                     active: node.IsActive__c?.value || false,
                     propertyId: node.Property__c?.value,
@@ -180,6 +184,7 @@ export default class AlertModule extends LightningElement {
                     subcategory: parentAlert?.SubCategory__c?.value || '',
                     note: node?.Notes__c?.value || parentAlert?.Notes__c?.value || '',
                     startDate: this.formatDate(parentAlert?.StartDate__c?.value) || new Date().addDays(-999),
+                    startDateRaw: parentAlert?.StartDate__c?.value,
                     endDate: this.formatDate(parentAlert?.EndDate__c?.value),
                     active: parentAlert?.IsActive__c?.value || false,
                     propertyId: node.Property__c?.value,
@@ -269,7 +274,7 @@ export default class AlertModule extends LightningElement {
                         ...subCategory,
                         subCategoryCount: `${subCategory.notes.length}`,
                         subCategoryCountText: `${subCategory.notes.length} ${subCategory.notes.length > 1 ? 'Alerts' : 'Alert'}`,
-                        notes: subCategory.notes.sort((a, b) => b.startDate - a.startDate)
+                        notes: subCategory.notes.sort((a, b) => new Date(b.startDateRaw) - new Date(a.startDateRaw))
                     }))
                     .sort((a, b) => a.subCategoryOrder - b.subCategoryOrder);
             });
@@ -282,7 +287,6 @@ export default class AlertModule extends LightningElement {
                 }))
                 .sort((a, b) => a.categoryOrder - b.categoryOrder);   
             
-            // console.log('Processed categories:', JSON.stringify(this.categories, null, 2));
             this.isLoading = false;
             this.hasError = false; 
             this.showCategoryView = true;          
@@ -313,15 +317,23 @@ export default class AlertModule extends LightningElement {
     hasViewPermission(isVisibleToFSDispatchers, isVisibleToFSResource) {
         const isDispatcher = this.profileName === 'FS Service Dispatcher' || this.profileName === 'FS Service Dispatcher And Resource';
         const isResource = this.profileName === 'FS Service Resource';  
+        const isCustomerSuccess = this.profileName === 'Customer Success';
+        const isGrowthAndAssets = this.profileName === 'Growth and Assets';
+        const isReadonly = this.profileName === 'Read Only';
+        const isFinance = this.profileName === 'Finance';
         const isAdmin = this.profileName === 'System Administrator';
-        return ( isVisibleToFSDispatchers && isDispatcher ) || ( isVisibleToFSResource && isResource )  || isAdmin;
+        return ( isVisibleToFSDispatchers && ( isDispatcher || isFinance || isCustomerSuccess|| isGrowthAndAssets || isReadonly)) || ( isVisibleToFSResource && isResource ) || isAdmin;
     }
 
     hasNoteViewPermission(showNotesToFSDispatchers, showNotesToFSResource) {
         const isDispatcher = this.profileName === 'FS Service Dispatcher' || this.profileName === 'FS Service Dispatcher And Resource';
         const isResource = this.profileName === 'FS Service Resource';  
+        const isCustomerSuccess = this.profileName === 'Customer Success';
+        const isGrowthAndAssets = this.profileName === 'Growth and Assets';
+        const isReadonly = this.profileName === 'Read Only';
+        const isFinance = this.profileName === 'Finance';
         const isAdmin = this.profileName === 'System Administrator';
-        return ( showNotesToFSDispatchers && isDispatcher ) || ( showNotesToFSResource && isResource )  || (isAdmin && ( showNotesToFSDispatchers || showNotesToFSResource));
+        return ( showNotesToFSDispatchers && ( isDispatcher || isCustomerSuccess || isFinance || isGrowthAndAssets || isReadonly )) || ( showNotesToFSResource && isResource )  || (isAdmin && ( showNotesToFSDispatchers || showNotesToFSResource));
     }
 
     generateKey(type, category, subcategory) {
@@ -400,7 +412,6 @@ export default class AlertModule extends LightningElement {
             const diffMs = targetDate - today;
             const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 
-            console.log(`Calculating relative days for ${dateString}: diffDays = ${diffDays}` , typeof diffDays);
             if (diffDays < 0) {
                 return 'Expired';
             }
@@ -574,28 +585,8 @@ export default class AlertModule extends LightningElement {
         `;
     }
 
-    get workOrderQuery() {
-        return gql`
-        query GetWorkOrder($workOrderId: ID) {
-            uiapi {
-                query {
-                    WorkOrder(
-                        where: { Id: { eq: $workOrderId } }
-                    ) {
-                        edges {
-                            node {
-                                Id
-                                Property__c { value }
-                            }
-                        }
-                    }
-                }
-            }
-        }`;
-    }
-
     get alertQuery() {
-        return gql`
+        return this.propertyId ? gql`
         query GetAlert($propertyId: ID) {
             uiapi {
                 query {
@@ -631,11 +622,11 @@ export default class AlertModule extends LightningElement {
                     }
                 }
             }
-        }`;
+        }`: undefined;
     }
 
     get alertMapQuery() {
-        return gql`
+        return this.propertyId ? gql`
         query GetAlertMap($propertyId: ID) {
             uiapi {
                 query {
@@ -686,8 +677,17 @@ export default class AlertModule extends LightningElement {
                     }
                 }
             }
-        }`;
+        }`: undefined;
     }
 
+    get propertyContextQuery() {
+        return AlertPropertyService.getQuery(this.recordId);
+    }
+
+    get propertyContextVariables() {
+        return {
+            recordId: this.recordId
+        };
+    }
     
 }

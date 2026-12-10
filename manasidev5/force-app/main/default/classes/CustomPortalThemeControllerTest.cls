@@ -4,25 +4,31 @@ public class CustomPortalThemeControllerTest {
     static void setupTestData() {
         TriggerBase.bypass('Account');
         TriggerBase.bypass('Contact');
+        User portalUser;
+        Id roleId = UthUserRole.getUserRole(UserDecorator.ROLE_PLACE_MANAGER)?.Id;
+        Id adminProfileId = UthProfile.getProfileUsingName(UserDecorator.PROFILE_SYSTEM_ADMINISTRATOR)[0]?.Id;
+        User accountOwner = UthUser.buildUser(roleId, adminProfileId, 'fname', 'lname');
+        insert accountOwner;
+        System.runAs(accountOwner) {
+                Account account = UthAccount.build();
+                insert account;
 
-        Account account = UthAccount.build();
-        insert account;
+                Contact contact = UthContact.build(account.Id);
+                insert contact; 
 
-        Contact contact = UthContact.build(account.Id);
-        insert contact; 
-
-        YH_Property__c property = UthProperty.buildHousingPurposeProperty(
-            'Leeds', 
-            'E08000035', 
-            PropertyDecorator.HOUSINGPURPOSE_HOUSING_FOR_OLD_PEOPLE
-        );
-        insert property; 
-        YH_Tenancy__c tenancyJoint = UthTenancy.build(property.Id, true, TenancyDecorator.TENANCY_TYPE_JOINT,'123456');
-        tenancyJoint.StartDate__c = System.today().addyears(-6);
-        insert tenancyJoint;
-        insert UthMember.build(contact.Id, tenancyJoint.Id, MemberDecorator.TYPE_JOINT, true);
-        User portalUser = UthUser.buildPortalUser('test','testlast',contact.Id);
-        insert portalUser;
+                YH_Property__c property = UthProperty.buildHousingPurposeProperty(
+                    'Leeds', 
+                    'E08000035', 
+                    PropertyDecorator.HOUSINGPURPOSE_HOUSING_FOR_OLD_PEOPLE
+                );
+                insert property; 
+                YH_Tenancy__c tenancyJoint = UthTenancy.build(property.Id, true, TenancyDecorator.TENANCY_TYPE_JOINT,'123456');
+                tenancyJoint.StartDate__c = System.today().addyears(-6);
+                insert tenancyJoint;
+                insert UthMember.build(contact.Id, tenancyJoint.Id, MemberDecorator.TYPE_JOINT, true);
+                portalUser = UthUser.buildPortalUser('test','testlast',contact.Id);
+                insert portalUser;
+        }
         System.runAs(new User(Id=UserInfo.getUserId())){
             Id permissionSetId = UthPermissionSet.getByName(UthPermissionSet.YH_CUSTOMERCOMMUNITY_USER_PS).Id;
             UthPermissionAssigner.assignPermissionSet(portalUser.Id, permissionSetId);

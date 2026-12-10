@@ -1,36 +1,19 @@
-import { LightningElement, wire } from 'lwc';
+import { LightningElement } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
-import getPopularArticles from '@salesforce/apex/KnowledgeSearchController.getPopularArticles';
 import * as labels from 'c/labelService';
 
-const KNOWLEDGE_ARTICLE_PAGE = 'standard__knowledgeArticlePage';
-const SEARCH_RESULTS_PAGE_NAME = 'Knowledge_Search_Results';
+const GLOBAL_SEARCH_PATH = 'global-search';
 
 export default class KnowledgeSearch extends NavigationMixin(LightningElement) {
     label = {
         searchPlaceholder: labels.CP_HelpSearchPlaceholder,
-        searchButton: labels.CP_HelpSearchButton,
-        popularSearches: labels.CP_HelpPopularSearches,
-        noPopularArticles: labels.CP_HelpNoPopularArticles
+        searchButton: labels.CP_HelpSearchButton
     };
 
     searchTerm = '';
-    popularArticles = [];
 
-    @wire(getPopularArticles)
-    wiredPopularArticles({ data, error }) {
-        if (data) {
-            this.generateArticleUrls(data).then((articles) => {
-                this.popularArticles = articles;
-            });
-        } else if (error) {
-            this.popularArticles = [];
-            console.error('knowledgeSearch: unable to load popular articles', error);
-        }
-    }
-
-    get hasPopularArticles() {
-        return this.popularArticles.length > 0;
+    connectedCallback() {
+        this.searchTerm = this.getSearchTermFromUrl();
     }
 
     handleSearchTermChange(event) {
@@ -39,54 +22,67 @@ export default class KnowledgeSearch extends NavigationMixin(LightningElement) {
 
     handleSearchSubmit(event) {
         event.preventDefault();
+
         const term = this.searchTerm.trim();
+
         if (!term) {
+            this.focusSearchInput();
             return;
         }
-        const pageReference = {
+
+        const basePath = this.siteBasePath;
+        const searchUrl =
+            `${basePath}${GLOBAL_SEARCH_PATH}/${encodeURIComponent(term)}`;
+
+        if (this.isHomePage(basePath)) {
+            window.open(searchUrl, '_blank', 'noopener,noreferrer');
+            return;
+        }
+
+        this[NavigationMixin.Navigate]({
             type: 'standard__webPage',
             attributes: {
-                url: '/global-search/' +term
-                    
-            }
-        };  
-        this[NavigationMixin.Navigate](pageReference);              
-        /*this[NavigationMixin.Navigate]({
-            type: 'comm__namedPage',
-            attributes: {
-                name: SEARCH_RESULTS_PAGE_NAME
-            },
-            state: {
-                c__term: term
-            }
-        });*/
-        
-    }
-
-    handleArticleClick(event) {
-        event.preventDefault();
-        const { articleType, urlName } = event.currentTarget.dataset;
-        this[NavigationMixin.Navigate]({
-            type: KNOWLEDGE_ARTICLE_PAGE,
-            attributes: {
-                articleType,
-                urlName
+                url: searchUrl
             }
         });
-        
     }
 
-    generateArticleUrls(articles) {
-        return Promise.all(
-            (articles || []).map((article) =>
-                this[NavigationMixin.GenerateUrl]({
-                    type: KNOWLEDGE_ARTICLE_PAGE,
-                    attributes: {
-                        articleType: article.articleType,
-                        urlName: article.urlName
-                    }
-                }).then((url) => ({ ...article, url }))
-            )
+    getSearchTermFromUrl() {
+        const match = window.location.pathname.match(
+            new RegExp(`/${GLOBAL_SEARCH_PATH}/([^/]+)`)
         );
+
+        if (!match?.[1]) {
+            return '';
+        }
+
+        try {
+            return decodeURIComponent(match[1]);
+        } catch {
+            return match[1];
+        }
+    }
+
+    get siteBasePath() {
+        return window.location.pathname.match(/^\/[^/]+\/s\//)?.[0] ?? '/';
+    }
+
+    get searchButtonAriaLabel() {
+        return this.isHomePage(this.siteBasePath)
+            ? `${this.label.searchButton}, opens in a new tab`
+            : this.label.searchButton;
+    }
+
+    isHomePage(basePath) {
+        const currentPath = window.location.pathname;
+
+        return (
+            currentPath === basePath ||
+            currentPath === basePath.replace(/\/$/, '')
+        );
+    }
+
+    focusSearchInput() {
+        this.template.querySelector('.search-input')?.focus();
     }
 }

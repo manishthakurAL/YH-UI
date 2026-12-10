@@ -26,6 +26,9 @@ public without sharing class CaseAssignmentTriggerService {
                             (casesMap != null && caseRecord.Status != casesMap.get(caseRecord.Id).Status) &&
                             caseRecord.Status == CaseDecorator.STATUS_AWAITING_DOCUMENTATION) {	
                 caseIds.add(caseRecord.Id);	
+            } else if (CaseRecord.RecordTypeId == CaseDecorator.RECORD_TYPE_ID_AWAABSLAW_HAZARD &&
+                            (casesMap != null && caseRecord.Status == CaseDecorator.CASE_STATUS_AWAAB_ACTION && casesMap.get(caseRecord.Id).Status == CaseDecorator.STATUS_NEW)) {
+                caseIds.add(caseRecord.Id);
             }
         }
         if (!caseIds.isEmpty()) {

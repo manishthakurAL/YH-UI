@@ -29,11 +29,8 @@ public with sharing class TA_Case_BU_AwaabResnPriorityChgeReqdTest {
         caseAwaabsLaw.Priority = CaseDecorator.PRIORITY_SLIGHT;
         insert caseAwaabsLaw;
 
-        caseAwaabsLaw.Status = CaseDecorator.CASE_STATUS_AWAAB_ACTION;
-        caseAwaabsLaw.OrchardJobNumber__c = '123456';
-        update caseAwaabsLaw;
-
-       
+        Case caseAwaabsLawHazard = UthCase.buildAwaabsLawHazardCase(contact.Id, CaseDecorator.PRIORITY_SLIGHT, null);
+        insert caseAwaabsLawHazard;   
 
         TriggerBase.clearBypass('Account');
         TriggerBase.clearBypass('Contact');
@@ -72,6 +69,45 @@ public with sharing class TA_Case_BU_AwaabResnPriorityChgeReqdTest {
             awaabsCase.Priority = CaseDecorator.PRIORITY_EMERGENCY;
             update awaabsCase;
             caseList = UthCase.getAll();
+            awaabsCase = caseList.get(0);
+
+        }catch(Exception e){
+            Assert.isNotNull(e.getMessage());
+            Assert.isTrue(e.getMessage().contains(Label.AwaabReasonForPriorityRequired));
+
+        }
+        Test.stopTest();
+    }
+
+	@isTest
+    static void testReasonForPriorityAwaabHazardPositive(){
+        MetadataTriggerHandler.bypass(TA_Case_BU_ValidateUserPermissions.class.getName());
+        list<Case> caseList = UthCase.getCasesByRecordType(CaseDecorator.RECORD_TYPE_ID_AWAABSLAW_HAZARD);
+        Case awaabsCase = caseList.get(0);
+        Test.startTest();
+        try{
+            awaabsCase.Priority = CaseDecorator.PRIORITY_EMERGENCY;
+            awaabsCase.PriorityChangeReason__c = CaseDecorator.REASONPRIORITYCHANGE_INACCURATE_INFORMATION_PROVIDED;
+            update awaabsCase;
+            caseList = UthCase.getCasesByRecordType(CaseDecorator.RECORD_TYPE_ID_AWAABSLAW_HAZARD);
+            awaabsCase = caseList.get(0);
+            Assert.areEqual(CaseDecorator.PRIORITY_EMERGENCY, awaabsCase.Priority);
+        }catch(Exception e){
+            Assert.isNull(e.getMessage());
+        }
+        Test.stopTest();
+    }
+
+    @isTest
+    static void testReasonForPriorityAwaabHazardNegative(){
+        MetadataTriggerHandler.bypass(TA_Case_BU_ValidateUserPermissions.class.getName());
+        list<Case> caseList = UthCase.getCasesByRecordType(CaseDecorator.RECORD_TYPE_ID_AWAABSLAW_HAZARD);
+        Case awaabsCase = caseList.get(0);
+        Test.startTest();
+        try{
+            awaabsCase.Priority = CaseDecorator.PRIORITY_EMERGENCY;
+            update awaabsCase;
+            caseList = UthCase.getCasesByRecordType(CaseDecorator.RECORD_TYPE_ID_AWAABSLAW_HAZARD);
             awaabsCase = caseList.get(0);
 
         }catch(Exception e){

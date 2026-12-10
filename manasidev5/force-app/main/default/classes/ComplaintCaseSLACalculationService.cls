@@ -21,6 +21,7 @@ public with sharing class ComplaintCaseSLACalculationService {
                         caseRecord.EscalatedToStage1By__c = UserInfo.getUserId();
                         caseRecord.Stage1RequestedDate__c = initialComplaintSLABreachStartDateTime;
                         caseRecord.InitialComplaintOutcome__c = CaseDecorator.INITIAL_COMPLAINT_OUTCOME_ESCALATED;
+                        caseRecord.CompensationOfferedInitialContact__c = CaseDecorator.NO;
                     } 
                 }
 

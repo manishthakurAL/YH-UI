@@ -11,16 +11,4 @@ public with sharing class UserService {
         }
         set;
     }
-
-    public static Id yhCustomerProfileGuest{
-        get{
-            if(yhCustomerProfileGuest == null){
-                yhCustomerProfileGuest = [SELECT Id 
-                    FROM Profile 
-                    WHERE Name =: UserDecorator.PROFILE_YH_CUSTOMER_GUEST].Id;
-            }
-            return yhCustomerProfileGuest;
-        }
-        set;
-    }
 }

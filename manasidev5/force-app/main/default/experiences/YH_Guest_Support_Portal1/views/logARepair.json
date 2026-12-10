@@ -1,0 +1,60 @@
+{
+  "appPageId" : "d04aea56-4f43-43c1-9949-35f46786f71a",
+  "componentName" : "siteforce:sldsOneColLayout",
+  "dataProviders" : [ ],
+  "id" : "3efaab28-c453-496a-a3c0-b3ba08178e25",
+  "label" : "Log a repair",
+  "regions" : [ {
+    "id" : "d20e80cc-e9ae-497e-8d3e-7234f83ab238",
+    "regionName" : "header",
+    "type" : "region"
+  }, {
+    "components" : [ {
+      "componentAttributes" : {
+        "flowArguments" : "[{\"label\":\"varT_headerType\",\"dataType\":\"String\",\"supportsRecordId\":false,\"value\":\"report-a-repair\"}]",
+        "flowName" : "SF_Community_Portal_Header_Banner"
+      },
+      "componentName" : "forceCommunity:flowCommunity",
+      "id" : "e052cce5-9078-43c8-b2cc-7e6a9b3b7f5a",
+      "renderPriority" : "NEUTRAL",
+      "renditionMap" : { },
+      "type" : "component"
+    }, {
+      "componentAttributes" : {
+        "flowName" : "SF_Report_A_Repair",
+        "origin" : "",
+        "requestType" : ""
+      },
+      "componentName" : "c:flowLauncher",
+      "id" : "7ea7adcc-76b2-47e0-8a86-a92d6f53514d",
+      "renderPriority" : "NEUTRAL",
+      "renditionMap" : { },
+      "type" : "component"
+    } ],
+    "id" : "3e89ebf1-da27-4edc-88a6-968c5da7d34c",
+    "regionName" : "content",
+    "type" : "region"
+  }, {
+    "id" : "bdbda5e6-1e81-49ef-9f79-ce9e6775687b",
+    "regionName" : "footer",
+    "type" : "region"
+  }, {
+    "components" : [ {
+      "componentAttributes" : {
+        "customHeadTags" : "",
+        "description" : "",
+        "title" : "Log a repair"
+      },
+      "componentName" : "forceCommunity:seoAssistant",
+      "id" : "d0fd7a66-d5cd-4da5-88ed-85a8727940c6",
+      "renditionMap" : { },
+      "type" : "component"
+    } ],
+    "id" : "78d36210-3559-42a6-b0e2-a9b1987e9933",
+    "regionName" : "sfdcHiddenRegion",
+    "type" : "region"
+  } ],
+  "themeLayoutType" : "Inner",
+  "type" : "view",
+  "viewType" : "custom-log-a-repair"
+}

@@ -1,0 +1,12 @@
+{
+  "activeViewId" : "6f98c9b2-f54b-4be7-b8b9-5478442547fd",
+  "appPageId" : "d04aea56-4f43-43c1-9949-35f46786f71a",
+  "configurationTags" : [ ],
+  "devName" : "VRA_Session_End_Page__c",
+  "id" : "577a576c-e352-4f53-b70d-dc3124d2727b",
+  "label" : "VRA Session End Page",
+  "pageAccess" : "UseParent",
+  "routeType" : "custom-vra-session-end-page",
+  "type" : "route",
+  "urlPrefix" : "vra-session-end-page"
+}

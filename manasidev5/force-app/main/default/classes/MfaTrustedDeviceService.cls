@@ -5,7 +5,7 @@ public with sharing class MfaTrustedDeviceService {
 
     private final MfaSettingDecorator mfaSettings;
     @testVisible
-    private CustomerTrustedDevice__c trustedDevice;
+    public CustomerTrustedDevice__c trustedDevice;
     @testVisible
     private DateTime nowDateTime{
         get{

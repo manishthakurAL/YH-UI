@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <NetworkBranding xmlns="http://soap.sforce.com/2006/04/metadata">
     <loginFooterText>Yorkshire Housing</loginFooterText>
+    <loginLogo>Experiences_Shared_Document_Folder1/yhlogologin_png1.png</loginLogo>
+    <loginLogoName>yhlogologin.png</loginLogoName>
     <loginPrimaryColor>#34215A</loginPrimaryColor>
     <loginQuaternaryColor>#34215A</loginQuaternaryColor>
     <network>YH Customer Portal</network>

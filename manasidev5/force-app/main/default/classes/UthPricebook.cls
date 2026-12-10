@@ -30,4 +30,25 @@ public with sharing class UthPricebook {
                 + ' FROM Pricebook2'
                 + ' WHERE IsStandard = FALSE');
     }
+
+    public static PricebookEntry buildPricebookEntry( Id pricebookId, Id productId, Decimal unitPrice ) {
+        PricebookEntry result = new PricebookEntry( Pricebook2Id = pricebookId, Product2Id = productId, UnitPrice = unitPrice, IsActive = true );
+        return result;
+    }
+
+    public static List<PricebookEntry> buildPricebookEntries( Id pricebookId, List<Product2> products ) {
+        List<PricebookEntry> result =  new List<PricebookEntry>();
+
+        for (Integer i = 0; i < products.size(); i++) {
+            result.add( buildPricebookEntry( pricebookId, products[i].Id, i + 1 ) );
+        }
+        return result;
+    }
+
+    public static List<PricebookEntry> createPricebookEntries( Id pricebookId, List<Product2> products ) {
+        List<PricebookEntry> result = buildPricebookEntries( pricebookId, products );
+
+        insert result;
+        return result;
+    }
 }

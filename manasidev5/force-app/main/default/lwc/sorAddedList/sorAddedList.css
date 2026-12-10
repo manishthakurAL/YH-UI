@@ -1,0 +1,54 @@
+:host {
+    /* SLDS2 global styling hooks - cascade into lightning-card / lightning-datatable's
+       internal styling without needing to pierce their shadow DOM. */
+    --slds-g-radius-border-2: 0.75rem;
+    --slds-g-color-border-base-1: #e5e5e5;
+    --slds-g-color-brand-base-95: #f3f8fd;
+    --slds-g-color-brand-base-90: #eaf2fb;
+
+    /* SLDS2 component-specific hooks for finer control over the card and table. */
+    --slds-c-card-radius-border: var(--slds-g-radius-border-2);
+    --slds-c-card-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.08);
+
+    --slds-c-table-color-border: var(--slds-g-color-border-base-1);
+    --slds-c-table-header-color-background: #f7f9fb;
+    --slds-c-table-header-text-color: #3e3e3c;
+    --slds-c-table-row-color-background-hover: var(--slds-g-color-brand-base-95);
+    --slds-c-table-row-color-background-selected: var(--slds-g-color-brand-base-90);
+    --slds-c-table-cell-spacing-blockstart: 0.75rem;
+    --slds-c-table-cell-spacing-blockend: 0.75rem;
+    --slds-c-table-cell-spacing-inlinestart: 1rem;
+    --slds-c-table-cell-spacing-inlineend: 1rem;
+}
+
+lightning-card {
+    display: block;
+    height: 634px;
+    overflow: hidden;
+    border-radius: var(--slds-g-radius-border-2);
+    box-shadow: var(--slds-c-card-shadow);
+}
+
+lightning-datatable {
+    display: block;
+    --slds-c-table-sizing-border: 1px;
+}
+
+.sor-added-body {
+    height: 560px;
+    overflow-y: auto;
+    padding: 0 0.25rem 0.25rem;
+}
+
+.sor-added-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 2.5rem 1rem;
+    color: #706e6b;
+}
+
+.sor-added-empty lightning-icon {
+    opacity: 0.6;
+}

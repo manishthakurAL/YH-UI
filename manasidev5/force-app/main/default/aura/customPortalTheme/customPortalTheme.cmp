@@ -13,6 +13,8 @@
     <aura:attribute name="userName" type="String" default=""/>
     <aura:attribute name="userInitials" type="String" default=""/>
     <aura:attribute name="userSubtitle" type="String" default=""/>
+    <aura:attribute name="userClass" type="String" default=""/>
+
 
     <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
     <lightning:navigation aura:id="navService"/>
@@ -30,7 +32,7 @@
             variant="bare"
             onclick="{!c.toggleSidebar}" />
             <div class="yh-logo">
-                <img src="{!$Resource.CustomerPortalIcons + '/CustomerPortalIcons/yh-logo-resize.png'}" height="150" width="150" alternativeText="Home" class="yh-logo-icon"/>
+                <img src="{!$Resource.CustomerPortalIcons + '/CustomerPortalIcons/yh-logo-resize.png'}" height="150" width="150" alt="Home" class="yh-logo-icon"/>
             </div>
         </header>
 
@@ -49,7 +51,7 @@
                                onclick="{!c.handleNavClick}"
                                data-type="{!item.itemType}"
                                data-defaultListViewId="{!item.defaultListViewId}">
-                               <img src="{!item.icon}" size="small" alternativeText="{!item.label}" class="yh-nav-icon"> </img><span >{!item.label}</span>
+                               <img src="{!item.icon}" size="small" alt="{!item.label}" class="yh-nav-icon"> </img><span >{!item.label}</span>
                             </a>
                         </aura:iteration>
                     </nav>
@@ -58,10 +60,10 @@
                 <div class="yh-sidebar-bottom">
                     <!-- Dynamic: logged-in user -->
                     <div class="yh-user">
-                        <span class="yh-avatar">{!v.userInitials}</span>
+                        <h3 class="{!v.userClass}">{!v.userInitials}</h3>
                         <div class="yh-user-text">
-                            <span class="yh-user-name">{!v.userName}</span>
-                            <span class="yh-user-sub">{!v.userSubtitle}</span>
+                            <h3 class="yh-user-name">{!v.userName}</h3>
+                            <h3 class="yh-user-sub">{!v.userSubtitle}</h3>
                         </div>
                     </div>
                     <aura:iteration items="{!v.navItemsUserProfileMenu}" var="item">
@@ -72,7 +74,7 @@
                                data-type="{!item.itemType}"
                                data-defaultListViewId="{!item.defaultListViewId}"
                                onclick="{!c.handleNavClick}">
-                               <img src="{!item.icon}" size="small" alternativeText="{!item.label}" class="yh-nav-icon"> </img><span >{!item.label}</span>
+                               <img src="{!item.icon}" size="small" alt="{!item.label}" class="yh-nav-icon"> </img><span >{!item.label}</span>
                             </a> 
                     </aura:iteration> 
                 </div>
@@ -98,8 +100,8 @@
             </p>
             <p class="copy-write">
     			<span>Copyright © 2026 - All Rights Reserved</span>
-    			<div><a  class="yh-footer-link" href="/s/cookies" style="padding-right: 5px">Cookies</a>
-                <a href="/s/accessibility-statement" class="yh-footer-link">Accessibility Statement</a></div>
+    			<div><a target="_blank"  class="yh-footer-link" href="/s/cookies" style="padding-right: 5px">Cookies</a>
+                <a target="_blank" href="/s/accessibility-statement" class="yh-footer-link">Accessibility Statement</a></div>
 			</p>
           </span>
       </div>

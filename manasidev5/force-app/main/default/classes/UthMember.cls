@@ -10,6 +10,12 @@ public with sharing class UthMember {
         return memberRecord;
     }
 
+    public static Member__c create(Id contactId, Id tenancyId, String type){
+        Member__c memberRecord = build(contactId, tenancyId, type);
+        insert memberRecord;
+        return memberRecord;
+    }
+
     public static Member__c build(Id contactId, Id tenancyId, String type, Boolean isActive){
         Member__c memberRecord = new Member__c(
             Contact__c = contactId,

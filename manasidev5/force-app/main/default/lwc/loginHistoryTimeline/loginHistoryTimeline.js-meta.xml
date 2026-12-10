@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle
+    xmlns="http://soap.sforce.com/2006/04/metadata">
+
+    <apiVersion>65.0</apiVersion>
+    <isExposed>true</isExposed>
+
+    <masterLabel>Login HistoryTimeline</masterLabel>
+    <description>Customer-portal login &amp; security activity timeline. Renders the full timeline in wide regions and an auto-compact ledger in narrow regions.</description>
+    <targets>
+        <target>lightning__RecordPage</target>
+        <target>lightning__AppPage</target>
+        <target>lightning__HomePage</target>
+    </targets>
+</LightningComponentBundle>

@@ -9,7 +9,7 @@ public with sharing class MarketRentTenancyEndDateCalculateImpl implements Tenan
             if(String.isBlank(tenancyEndDateChangeReason) || tenancyEndDateChangeReason == TenancyDecorator.EXTEND_NOTICE_PERIOD_TENANCY_END_DATE_REASON
                         || tenancyEndDateChangeReason == TenancyDecorator.NO_CONF_KEY_ARE_RETURNED_TENANCY_END_DATE_REASON){
                 if(newTenancyEndDate <= previousTenancyEndDate){
-                    result.setError(String.format(Label.NewDateMustBeGreaterThanPrevTenancyEndDate, new List<Object>{previousTenancyEndDate}));
+                    result.setError(String.format(Label.NewDateMustBeGreaterThanPrevTenancyEndDateMarketRent, new List<Object>{previousTenancyEndDate}));
                 }
                 else if (originOfRequest == CaseDecorator.CASE_ORIGIN_CUSTOMER_PORTAL
                             && previousTenancyEndDate != null

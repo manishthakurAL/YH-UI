@@ -332,7 +332,7 @@
 
 .THIS .yh-footer-link{
   text-decoration: underline !important;
-  color: #f04d6e !important;
+  color: #ffffff !important;
 }  
 
 /* Mobile — flex column + scroll in .yh-content; footer in document flow */
@@ -343,8 +343,7 @@
         min-height: 100dvh !important;
         height: auto !important;
         max-height: none !important;
-        overflow-x: hidden !important;
-        overflow-y: visible !important;
+        overflow: visible !important;
         display: flex !important;
         flex-direction: column !important;
         box-sizing: border-box;
@@ -357,6 +356,7 @@
         min-height: 0 !important;
         width: 100% !important;
         overflow: visible !important;
+        -webkit-overflow-scrolling: auto !important;        
     }
 
     /* Let the page itself scroll on mobile instead of trapping scroll

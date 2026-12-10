@@ -371,7 +371,8 @@
 .alert-note {
     margin: 0;
     color: var(--yh-purple);
-    text-align: justify;
+    text-align: left;
+    white-space: pre-line;
     font-size: 15px;
     line-height: 1.5;
 }

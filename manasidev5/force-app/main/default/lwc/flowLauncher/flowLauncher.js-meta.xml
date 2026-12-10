@@ -12,6 +12,7 @@
         <targetConfig targets="lightningCommunity__Default">
             <property name="flowName" type="String" label="Flow API Name" default="SF_Community_Create_Web_to_Case" />
             <property name="requestType" type="String" label="Request Type" default="ending-my-tenancy" />
+            <property name="origin" type="String" label="Origin" default="yh" />
         </targetConfig>
     </targetConfigs>
 </LightningComponentBundle>

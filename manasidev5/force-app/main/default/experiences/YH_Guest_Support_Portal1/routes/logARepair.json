@@ -1,0 +1,12 @@
+{
+  "activeViewId" : "3efaab28-c453-496a-a3c0-b3ba08178e25",
+  "appPageId" : "d04aea56-4f43-43c1-9949-35f46786f71a",
+  "configurationTags" : [ ],
+  "devName" : "Log_a_repair__c",
+  "id" : "0800ac4b-e923-4758-9c89-5e4dfcfef9a0",
+  "label" : "Log a repair",
+  "pageAccess" : "Public",
+  "routeType" : "custom-log-a-repair",
+  "type" : "route",
+  "urlPrefix" : "log-a-repair"
+}

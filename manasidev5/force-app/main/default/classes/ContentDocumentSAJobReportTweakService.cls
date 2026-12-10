@@ -2,7 +2,8 @@ public without sharing class ContentDocumentSAJobReportTweakService {
 
     private Map<Id, ContentDocument> cdMap;
     List<Id> linkedEntityIdList;
-
+	string documentName;
+    
     private Map<Id, ContentDocumentLink> cdLinkMap{
         get{
             if(this.cdLinkMap == null){
@@ -26,7 +27,7 @@ public without sharing class ContentDocumentSAJobReportTweakService {
         get{
             if(this.saMap == null){
                 this.saMap = new Map<Id, ServiceAppointment>();
-                for(ServiceAppointment saRec : [SELECT Id, AppointmentNumber, ParentWorkOrder__r.WorkOrderNumber
+                for(ServiceAppointment saRec : [SELECT Id, AppointmentNumber, ParentWorkOrder__r.WorkOrderNumber, WorkTypeId,WorkType.ApplicableWorkPlan__c
                                 FROM ServiceAppointment 
                                 WHERE Id IN :this.linkedEntityIdList]){
                     this.saMap.put(saRec.Id, saRec);
@@ -42,18 +43,25 @@ public without sharing class ContentDocumentSAJobReportTweakService {
             if(this.cdToUpdateList == null){
                 this.cdToUpdateList = new List<ContentDocument>();
                 for(ContentDocumentLink cdlRec : this.cdLinkMap.values()){                 
-                    if(this.saMap.containsKey(cdlRec.LinkedEntityId)){     
+                    if(this.saMap.containsKey(cdlRec.LinkedEntityId)) {
+                       	if(this.saMap.get(cdlRec.LinkedEntityId).WorkType.ApplicableWorkPlan__c == WorkTypeDecorator.FS_WORKTYPE_DMC)
+                        {
+                            this.documentName =   ContentDocumentDecorator.FS_DMC_JOB_SERVICE_REPORT;
+                        }
+                        else if(this.saMap.get(cdlRec.LinkedEntityId).WorkType.ApplicableWorkPlan__c == WorkTypeDecorator.FS_WORKTYPE_ROUTINE){
+ 							this.documentName =   ContentDocumentDecorator.FS_JOB_SERVICE_REPORT;
+                        }
                         this.cdToUpdateList.add(
-                            new ContentDocument(
-                                Id = cdlRec.ContentDocumentId,
-                                Title = String.format('{0} {1} {2} {3}', new List<String>{
-                                    this.saMap.get(cdlRec.LinkedEntityId).ParentWorkOrder__r.WorkOrderNumber,
-                                    this.saMap.get(cdlRec.LinkedEntityId).AppointmentNumber,
-                                    ContentDocumentDecorator.FS_DMC_JOB_SERVICE_REPORT,
-                                    DateTime.now().format('yyyy-MM-dd HH:mm')
-                                })
-                            )
-                        );
+                                new ContentDocument(
+                                    Id = cdlRec.ContentDocumentId,
+                                    Title = String.format('{0} {1} {2} {3}', new List<String>{
+                                        this.saMap.get(cdlRec.LinkedEntityId).ParentWorkOrder__r.WorkOrderNumber,
+                                        this.saMap.get(cdlRec.LinkedEntityId).AppointmentNumber,
+                                        this.documentName,
+                                        DateTime.now().format('yyyy-MM-dd HH:mm')
+                                    })
+                                )
+                            ); 
                     }
                 }
             }

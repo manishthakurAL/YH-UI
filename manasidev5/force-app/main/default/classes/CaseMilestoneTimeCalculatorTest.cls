@@ -2163,4 +2163,55 @@ public with sharing class CaseMilestoneTimeCalculatorTest {
 
         Assert.areEqual(CaseMilestoneTimeCalculator.MILESTONE_ACTION.STARTDATE_SYNCHED_AND_DURATION_CALC, action,'Action should be STARTDATE_SYNCHED_AND_DURATION_CALC When Bypas featureswitchis enabled');
     }
+
+    private static DateTime calculatePeriodTarget(EntitlementSetting__mdt entitlementSetting, DateTime startDateTime){
+        CaseMilestoneTimeCalculator calculator = new CaseMilestoneTimeCalculator();
+        calculator.entitlementSetting = entitlementSetting;
+        return calculator.calculatePeriodTargetDateTime(startDateTime);
+    }
+
+    @isTest
+    static void testAwaabsHazardInvestigateAndIdentifyUsesTenWorkingDays(){
+        DateTime target = calculatePeriodTarget(new EntitlementSetting__mdt(TimePeriodType__c = EntitlementSettingDecorator.TIME_PERIOD_TYPE_DAY, TimeInDays__c = 10),
+            DateTime.newInstance(2026, 9, 28, 10, 0, 0));
+        Assert.areEqual(Date.newInstance(2026, 10, 12), target.date(), 'Investigate and Identify should end on working day 10');
+    }
+
+    @isTest
+    static void testAwaabsHazardProduceCustomerReportUsesThreeWorkingDays(){
+        DateTime target = calculatePeriodTarget(new EntitlementSetting__mdt(TimePeriodType__c = EntitlementSettingDecorator.TIME_PERIOD_TYPE_DAY, TimeInDays__c = 3),
+            DateTime.newInstance(2026, 10, 6, 11, 0, 0));
+        Assert.areEqual(Date.newInstance(2026, 10, 9), target.date(), 'Produce the Customer Report should end on working day 3');
+    }
+
+    @isTest
+    static void testAwaabsHazardSafetyAndBeginFurtherWorksUseFiveWorkingDays(){
+        DateTime inspectionDateTime = DateTime.newInstance(2026, 10, 1, 10, 0, 0);
+        DateTime target = calculatePeriodTarget(new EntitlementSetting__mdt(TimePeriodType__c = EntitlementSettingDecorator.TIME_PERIOD_TYPE_DAY, TimeInDays__c = 5),
+            inspectionDateTime);
+        Assert.areEqual(Date.newInstance(2026, 10, 8), target.date(), 'Safety Works and Begin Further Works should end on working day 5');
+    }
+
+    @isTest
+    static void testAwaabsHazardStartFurtherWorksUsesTwelveWeeks(){
+        DateTime inspectionDateTime = DateTime.newInstance(2026, 10, 2, 15, 0, 0);
+        EntitlementSetting__mdt entitlementSetting = new EntitlementSetting__mdt(
+            TimePeriodType__c = EntitlementSettingDecorator.TIME_PERIOD_TYPE_WEEK,
+            TimeInWeeks__c = 12,
+            BusinessHours__c = 'YH 7 Working days Business Hours');
+        DateTime target = calculatePeriodTarget(entitlementSetting, inspectionDateTime);
+        BusinessHourService calendarBusinessHourService = new BusinessHourService(entitlementSetting.BusinessHours__c);
+        Integer totalMinutes = calendarBusinessHourService.getMinutesBetween(inspectionDateTime, target);
+
+        Assert.areEqual(Date.newInstance(2026, 12, 26), target.date(), 'Start Further Works should be 12 weeks after day 1');
+        Assert.areEqual(Date.newInstance(2026, 12, 26), calendarBusinessHourService.add(inspectionDateTime, (Long) totalMinutes * 60000).date(),
+            'Counted in 7 day business hours, the milestone should fall due on the target date');
+    }
+
+    @isTest
+    static void testDayTimePeriodTakesPrecedenceOverTimeInDays(){
+        DateTime target = calculatePeriodTarget(new EntitlementSetting__mdt(TimePeriodType__c = EntitlementSettingDecorator.TIME_PERIOD_TYPE_DAY, TimePeriod__c = 1, TimeInDays__c = 10),
+            DateTime.newInstance(2026, 9, 28, 10, 0, 0));
+        Assert.areEqual(Date.newInstance(2026, 9, 29), target.date(), 'TimePeriod__c should be used when it is set');
+    }
 }

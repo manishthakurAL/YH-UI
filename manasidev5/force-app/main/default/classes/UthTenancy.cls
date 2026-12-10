@@ -9,6 +9,13 @@ public with sharing class UthTenancy {
         );
         return tenancyRecord;
     }
+
+    public static YH_Tenancy__c  create(Id propertyId, Boolean isActive, String type){
+        YH_Tenancy__c  tenancyRecord = build(propertyId, isActive, type);
+        insert tenancyRecord;
+        return tenancyRecord;
+    }
+
     public static YH_Tenancy__c  build(Id propertyId, Boolean isActive, String type, String tenancyNumber){
         YH_Tenancy__c  tenancyRecord = new YH_Tenancy__c (
             StartDate__c = Date.Today(),

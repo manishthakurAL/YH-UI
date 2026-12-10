@@ -39,15 +39,14 @@ import CP_GoodEvening from '@salesforce/label/c.CP_GoodEvening';
 import CP_GoodMorning from '@salesforce/label/c.CP_GoodMorning';
 import CP_HomeAddress from '@salesforce/label/c.CP_HomeAddress';
 
-import CP_HomeSVG from '@salesforce/label/c.CP_HomeSVG';
-
 import CP_HelpSearchPlaceholder from '@salesforce/label/c.CP_HelpSearchPlaceholder';
 import CP_HelpSearchButton from '@salesforce/label/c.CP_HelpSearchButton';
-import CP_HelpSearchNoResults from '@salesforce/label/c.CP_HelpSearchNoResults';
-import CP_HelpSearchError from '@salesforce/label/c.CP_HelpSearchError';
-import CP_HelpSearchResultsFor from '@salesforce/label/c.CP_HelpSearchResultsFor';
-import CP_HelpSearchEnterTerm from '@salesforce/label/c.CP_HelpSearchEnterTerm';
-import CP_HelpSearching from '@salesforce/label/c.CP_HelpSearching';
+import CP_HelpPopularSearches from '@salesforce/label/c.CP_HelpPopularSearches';
+import CP_HelpNoPopularArticles from '@salesforce/label/c.CP_HelpNoPopularArticles';
+
+import CP_RentOverdueMessage from '@salesforce/label/c.CP_RentOverdueMessage';
+import CP_AccountInCreditMessage from '@salesforce/label/c.CP_AccountInCreditMessage';
+import CP_RentFrequencyDefault from '@salesforce/label/c.CP_RentFrequencyDefault';
 
 export  {
     CP_TileLogRepair,
@@ -87,13 +86,11 @@ export  {
     CP_GoodEvening,
     CP_GoodMorning,
     CP_HomeAddress,
-    CP_HomeSVG,
     CP_HelpSearchPlaceholder,
     CP_HelpSearchButton,
-    CP_HelpSearchNoResults,
-    CP_HelpSearchError,
-    CP_HelpSearchResultsFor,
-    CP_HelpSearchEnterTerm,
-    CP_HelpSearching
-
+    CP_HelpPopularSearches,
+    CP_HelpNoPopularArticles,
+    CP_RentOverdueMessage,
+    CP_AccountInCreditMessage,
+    CP_RentFrequencyDefault
 }

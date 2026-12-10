@@ -24,7 +24,7 @@ private class dlrs_YH_ApplicationTest
         Insert c;
         
         Test.startTest();
-        YH_Application__c ad = new YH_Application__c(Case__c=c.Id, Property__c=p.Id);
+        YH_Application__c ad = new YH_Application__c(Case__c=c.Id, Property__c=p.Id, OfferStatus__c=ApplicationDecorator.OFFER_STATUS_NO_RESPONSE);
         Insert ad;
         Update ad;
         Delete ad;

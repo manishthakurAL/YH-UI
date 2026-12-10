@@ -1,0 +1,177 @@
+<template>
+    <section class="alerts" aria-label="Alerts and indicators">
+        <header class="alerts-header">
+            <lightning-icon icon-name="utility:alert" size="x-small" class="alerts-header-icon"></lightning-icon>
+            <h2 class="alerts-title">Alerts</h2>
+            <span class="alerts-scope">Active only</span>
+        </header>
+
+        <!-- Loading State -->
+        <template lwc:if={isLoading}>
+            <div class="state-container">
+                <lightning-spinner alternative-text="Loading alerts" size="small"></lightning-spinner>
+                <p class="state-text">Fetching alerts...</p>
+            </div>
+        </template>
+
+        <!-- Error State -->
+        <template lwc:if={hasError}>
+            <div class="state-container state-error" role="alert">
+                <lightning-icon icon-name="utility:error" size="small" class="state-error-icon"></lightning-icon>
+                <p class="state-text">{errorMessage}</p>
+            </div>
+        </template>
+
+        <!-- Empty State -->
+        <template lwc:if={showEmptyState}>
+            <div class="state-container">
+                <p class="state-heading">No active alerts</p>
+                <p class="state-text">There are currently no active alerts to display.</p>
+            </div>
+        </template>
+
+        <template lwc:if={hasData}>
+            <!-- Level 1: grouped alerts (slide 1) -->
+            <template lwc:if={showCategoryView}>
+                <ul class="group-list" data-view-heading tabindex="-1" aria-label="Alert groups">
+                    <template for:each={categories} for:item="category">
+                        <li key={category.key} class="group-item">
+                            <button type="button" class="row-button group-row" data-key={category.key}
+                                onclick={handleCategoryClick} title={category.displayName}
+                                aria-label={category.label}>
+                                <span class="row-label">{category.label}</span>
+                                <lightning-icon icon-name="utility:chevronright" size="xx-small"
+                                    class="row-chevron"></lightning-icon>
+                            </button>
+                            <div class="group-icons">
+                                <template for:each={category.subCategories} for:item="subCategory">
+                                    <template lwc:if={subCategory.isNoteVisible}>
+                                        <button type="button" key={subCategory.key} class="icon-button"
+                                            data-key={subCategory.key} data-category={category.key}
+                                            onclick={handleIconClick} title={subCategory.label}
+                                            aria-label={subCategory.label}>
+                                            <template lwc:if={subCategory.iconUrl.isStandardIcon}>
+                                                <lightning-icon icon-name={subCategory.iconUrl.iconPath}
+                                                    size="small" alt={subCategory.label} class="alert-icon"></lightning-icon>
+                                            </template>
+                                            <template lwc:else>
+                                                <img src={subCategory.iconUrl.iconPath} alt={subCategory.label} class="alert-icon" />
+                                            </template>
+                                        </button>
+                                    </template>
+                                    <template lwc:else>
+                                        <span key={subCategory.key} class="icon-static" title={subCategory.label}
+                                            role="img" aria-label={subCategory.label}>
+                                            <template lwc:if={subCategory.iconUrl.isStandardIcon}>
+                                                <lightning-icon icon-name={subCategory.iconUrl.iconPath}
+                                                    size="small" class="alert-icon"></lightning-icon>
+                                            </template>
+                                            <template lwc:else>
+                                                <img src={subCategory.iconUrl.iconPath} alt="" class="alert-icon" />
+                                            </template>
+                                        </span>
+                                    </template>
+                                </template>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+
+            <!-- Level 2: Alert Sub Category submenu (slide 2) -->
+            <template lwc:if={showSubCategoryView}>
+                <div class="view-header">
+                    <button type="button" class="back-link" onclick={handleBackToGroups}>
+                        <span aria-hidden="true">‹</span> All alert groups
+                    </button>
+                    <h3 class="view-title" data-view-heading tabindex="-1">{selectedCategory.displayName}</h3>
+                    <p class="view-subtitle">Select an alert to view its notes</p>
+                </div>
+                <ul class="sub-list" aria-label={selectedCategory.displayName}>
+                    <template for:each={selectedCategory.subCategories} for:item="subCategory">
+                        <li key={subCategory.key} class="sub-item">
+                            <template lwc:if={subCategory.isNoteVisible}>
+                                <button type="button" class="row-button sub-row" data-key={subCategory.key}
+                                    onclick={handleSubCategoryClick} aria-label={subCategory.label}>
+                                    <span class="sub-icon">
+                                        <template lwc:if={subCategory.iconUrl.isStandardIcon}>
+                                            <lightning-icon icon-name={subCategory.iconUrl.iconPath} size="small"
+                                                class="alert-icon"></lightning-icon>
+                                        </template>
+                                        <template lwc:else>
+                                            <img src={subCategory.iconUrl.iconPath} alt="" class="alert-icon" />
+                                        </template>
+                                    </span>
+                                    <span class="row-label">{subCategory.label}</span>
+                                    <lightning-icon icon-name="utility:chevronright" size="xx-small"
+                                        class="row-chevron"></lightning-icon>
+                                </button>
+                            </template>
+                            <template lwc:else>
+                                <div class="sub-row sub-row-static">
+                                    <span class="sub-icon">
+                                        <template lwc:if={subCategory.iconUrl.isStandardIcon}>
+                                            <lightning-icon icon-name={subCategory.iconUrl.iconPath} size="small"
+                                                class="alert-icon"></lightning-icon>
+                                        </template>
+                                        <template lwc:else>
+                                            <img src={subCategory.iconUrl.iconPath} alt="" class="alert-icon" />
+                                        </template>
+                                    </span>
+                                    <span class="row-label">{subCategory.label}</span>
+                                </div>
+                            </template>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+
+            <!-- Level 3: Alert note details (slide 3) -->
+            <template lwc:if={showNoteView}>
+                <div class="view-header">
+                    <button type="button" class="back-link" onclick={handleBackToSubmenu}>
+                        <span aria-hidden="true">‹</span> Back
+                    </button>
+                    <p class="view-subtitle">{selectedCategory.displayName}</p>
+                </div>
+                <div class="note-list" data-view-heading tabindex="-1" role="list"
+                    aria-label={selectedSubCategory.label}>
+                    <template for:each={selectedSubCategory.notes} for:item="note">
+                        <article key={note.id} class="note-card" role="listitem">
+                            <div class="note-heading">
+                                <span class="sub-icon">
+                                    <template lwc:if={note.iconUrl.isStandardIcon}>
+                                        <lightning-icon icon-name={note.iconUrl.iconPath} size="small"
+                                            class="alert-icon"></lightning-icon>
+                                    </template>
+                                    <template lwc:else>
+                                        <img src={note.iconUrl.iconPath} alt="" class="alert-icon" />
+                                    </template>
+                                </span>
+                                <h3 class="note-title">{note.heading}</h3>
+                            </div>
+                            <dl class="note-fields">
+                                <div class="note-field">
+                                    <dt>Alert Type</dt>
+                                    <dd>{note.type}</dd>
+                                </div>
+                                <div class="note-field">
+                                    <dt>Start Date</dt>
+                                    <dd>{note.startDate}</dd>
+                                </div>
+                                <div class="note-field">
+                                    <dt>End Date</dt>
+                                    <dd>{note.endDate}</dd>
+                                </div>
+                            </dl>
+                            <div class="note-body">
+                                <p class="note-label">Alert Notes</p>
+                                <div class="note-text" tabindex="0">{note.note}</div>
+                            </div>
+                        </article>
+                    </template>
+                </div>
+            </template>
+        </template>
+    </section>
+</template>

@@ -15,7 +15,7 @@ public inherited sharing class WorkPlanUnlinkService {
                     wpRec.ServiceAppointment__c = null;
 					wpRec.IsServiceAppointmentLinked__c = false;
                     wpRec.AssignedResourceId__c = null;
-                    wpRec.Name = wpRec.Name.indexOf(ServiceAppointmentDecorator.KEYWORD_FOR) > -1 ? wpRec.Name.substring(0, wpRec.Name.indexOf(ServiceAppointmentDecorator.KEYWORD_FOR)-1) : wpRec.Name;
+                    wpRec.Name = wpRec.Name.indexOf(ServiceAppointmentDecorator.HYPHEN) > -1 ? wpRec.Name.substring(0, wpRec.Name.indexOf(ServiceAppointmentDecorator.HYPHEN)-1) : wpRec.Name;
                     this.workPlansToUnlink.add(wpRec);
                 }
             }

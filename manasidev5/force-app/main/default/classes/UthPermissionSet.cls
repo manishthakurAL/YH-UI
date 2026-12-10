@@ -49,6 +49,9 @@ public with sharing class UthPermissionSet {
     public static final String FSL_RESOURCE_LICENSE = PermissionSetDecorator.FSL_RESOURCE_LICENSE;
     public static final String FSL_RESOURCE_PERMISSIONS = PermissionSetDecorator.FSL_RESOURCE_PERMISSIONS;
     public static final String YH_CUSTOMERCOMMUNITY_USER_PS = PermissionSetDecorator.YH_CUSTOMERCOMMUNITY_USER_PS;
+    public static final String PROFILE_NAME_AWAABS_HAZARD_CASE_UPDATE = PermissionSetDecorator.PS_CAN_UPDATE_AWAABS_HAZARD_CASE;
+    public static final String PROFILE_NAME_AWAABS_HAZARD_CASE_CREATE_AT_NEW = PermissionSetDecorator.PS_CAN_CREATE_AWAABS_HAZARD_AT_NEW;
+    public static final String PROFILE_NAME_AWAABS_HAZARD_CASE_UPDATE_AT_NEW = PermissionSetDecorator.PS_CAN_UPDATE_AWAABS_HAZARD_CASE_AT_NEW;
 
      
     public static List<PermissionSet> getAll(){

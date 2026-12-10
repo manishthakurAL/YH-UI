@@ -5,20 +5,18 @@
   "id" : "8d1d4171-1d32-476a-aea5-a00108bf1882",
   "label" : "Login Error",
   "regions" : [ {
-    "id" : "c69b582c-3063-4796-8460-7a527b90a3e7",
-    "regionName" : "header",
-    "type" : "region"
-  }, {
     "components" : [ {
-      "componentAttributes" : {
-        "richTextValue" : "<div style=\"text-align: center;\">Invalid Page</div>"
-      },
-      "componentName" : "forceCommunity:richTextInline",
-      "id" : "0f329712-8c66-4866-acf7-26867a7d5f53",
+      "componentAttributes" : { },
+      "componentName" : "c:loginRedirect",
+      "id" : "d1c70439-ef81-441e-b8e8-9ed461dd64f1",
       "renderPriority" : "NEUTRAL",
       "renditionMap" : { },
       "type" : "component"
     } ],
+    "id" : "c69b582c-3063-4796-8460-7a527b90a3e7",
+    "regionName" : "header",
+    "type" : "region"
+  }, {
     "id" : "7ddfa85e-12e4-4af9-a2e5-84fc5f0b4842",
     "regionName" : "content",
     "type" : "region"

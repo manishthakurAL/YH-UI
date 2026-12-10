@@ -21,7 +21,8 @@
       "type" : "component"
     }, {
       "componentAttributes" : {
-        "flowName" : "SF_Community_Create_Web_to_Case"
+        "flowName" : "SF_Community_Create_Web_to_Case",
+        "requestType" : "ending-my-tenancy"
       },
       "componentName" : "c:flowLauncher",
       "id" : "7390cb2a-3232-44b5-a215-881867b6cc53",

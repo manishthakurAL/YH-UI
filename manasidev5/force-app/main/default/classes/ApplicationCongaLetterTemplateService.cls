@@ -41,7 +41,7 @@ public with sharing class ApplicationCongaLetterTemplateService extends CongaLet
     public override void saveLetterContentOnRecord(String letterContent){
         String applicationObjectName = YH_Application__c.SObjectType.getDescribe().getName();
         TriggerBase.bypass(applicationObjectName);
-        YH_Application__c applicationRecord = new YH_Application__c(Id =super.recordId, LetterContent__c = letterContent);
+        YH_Application__c applicationRecord = new YH_Application__c(Id =super.recordId, LetterContent__c = letterContent, OfferStatus__c=ApplicationDecorator.OFFER_STATUS_NO_RESPONSE);
         update applicationRecord;
         TriggerBase.clearBypass(applicationObjectName);
     }

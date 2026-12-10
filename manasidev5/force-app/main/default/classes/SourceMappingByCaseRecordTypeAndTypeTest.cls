@@ -102,4 +102,46 @@ public with sharing class SourceMappingByCaseRecordTypeAndTypeTest {
         Assert.areEqual(outputs[0].createNotAllowedForRT, true);
         Assert.isTrue(outputs[0].relationOfRecordToCase.contains(SourceMappingbyCaseRTandTypeDecorator.RELATIONOFRECORDTOCASESYSTEM));
    }
+
+    @isTest
+   static void testCheckWithCaseTypeRecordTypeAwaabs(){
+        List<SourceMappingbyCaseRTandType__mdt> testSourceMappingConfig =
+            (List<SourceMappingbyCaseRTandType__mdt>) JSON.deserialize('[{"RecordType":"Awaab\'s Law Hazard","CreateFromSObject__c":"PersonAccount","RelationoftheRecordtoCase__c":"Tenant", "DeveloperName" :"CaseAwaabsLawHazardRT", "ApexImplClass__c":"RelationToCaseAwaabsImpl"}]' 
+        ,List<SourceMappingbyCaseRTandType__mdt>.class);
+        SourceMappingByCaseRecordTypeAndType.mappingRecord = testSourceMappingConfig;
+        List<SourceMappingByCaseRecordTypeAndType.Request> inputs = new List<SourceMappingByCaseRecordTypeAndType.Request>();
+        SourceMappingByCaseRecordTypeAndType.Request input = new SourceMappingByCaseRecordTypeAndType.Request();
+        input.recordId = UthAccount.getAllPersonAccount()[0].Id;
+        input.caseType = CaseDecorator.CASE_TYPE_FALLS;
+        input.recordType = CaseDecorator.RECORD_TYPE_AWAABSLAW_HAZARD;
+        input.validateIdWithCreateFromSobject = true;
+        input.initialHazardLocation = CaseDecorator.CASE_INITIAL_HAZARD_LOCATION_WITHIN_HOME_OR_PVT_GARDERN;
+        inputs.add(input);
+        Test.startTest();
+        List<SourceMappingByCaseRecordTypeAndType.Response> outputs = SourceMappingByCaseRecordTypeAndType.fetchTheRelevantCaseSourceDetails(inputs);
+        Test.stopTest();
+        Assert.areEqual(outputs[0].isAllowedToCreateCaseFromRecord, true);
+        Assert.isTrue(outputs[0].relationOfRecordToCase.contains(CaseRoleDecorator.TENANT_ROLE));
+   }
+    
+    @isTest
+   static void testCheckWithCaseTypeRecordTypeAwaabsCommunal(){
+        List<SourceMappingbyCaseRTandType__mdt> testSourceMappingConfig =
+            (List<SourceMappingbyCaseRTandType__mdt>) JSON.deserialize('[{"RecordType":"Awaab\'s Law Hazard","CreateFromSObject__c":"PersonAccount","RelationoftheRecordtoCase__c":"Tenant", "DeveloperName" :"CaseAwaabsLawHazardRT", "ApexImplClass__c":"RelationToCaseAwaabsImpl"}]' 
+        ,List<SourceMappingbyCaseRTandType__mdt>.class);
+        SourceMappingByCaseRecordTypeAndType.mappingRecord = testSourceMappingConfig;
+        List<SourceMappingByCaseRecordTypeAndType.Request> inputs = new List<SourceMappingByCaseRecordTypeAndType.Request>();
+        SourceMappingByCaseRecordTypeAndType.Request input = new SourceMappingByCaseRecordTypeAndType.Request();
+        input.recordId = UthAccount.getAllPersonAccount()[0].Id;
+        input.caseType = CaseDecorator.CASE_TYPE_FALLS;
+        input.recordType = CaseDecorator.RECORD_TYPE_AWAABSLAW_HAZARD;
+        input.validateIdWithCreateFromSobject = true;
+        input.initialHazardLocation = CaseDecorator.CASE_INITIAL_HAZARD_LOCATION_PLAYGROUNDS;
+        inputs.add(input);
+        Test.startTest();
+        List<SourceMappingByCaseRecordTypeAndType.Response> outputs = SourceMappingByCaseRecordTypeAndType.fetchTheRelevantCaseSourceDetails(inputs);
+        Test.stopTest();
+        Assert.areEqual(outputs[0].isAllowedToCreateCaseFromRecord, true);
+        Assert.isTrue(outputs[0].relationOfRecordToCase.contains(CaseDecorator.CASE_REPORTER_REPORTING_AWAABS_ON_PROPERTY));
+   }
 }

@@ -1,0 +1,75 @@
+<template>
+    <template lwc:if={isLoading}>
+        <div class="loading-container">
+            <lightning-spinner alternative-text="Loading login history" size="medium">
+            </lightning-spinner>
+        </div>
+    </template>
+
+    <template lwc:elseif={hasError}>
+        <div class="error-message" role="alert"> {errorMessage}
+        </div>
+    </template>
+
+    <template lwc:elseif={hasGroups}>
+        <div class="history-container">
+        <header class="history-title-container">
+            <div class="history-title-content">
+                <h1 class="history-title">
+                    Login activity history
+                </h1>
+
+                <p class="history-title-description">
+                    Review recent login attempts and account activity.
+                </p>
+            </div>
+
+            <lightning-button-icon
+                icon-name="utility:refresh"
+                variant="border-filled"
+                alternative-text="Refresh login history"
+                title="Refresh login history"
+                disabled={isRefreshing}
+                onclick={handleRefresh}
+                class="history-refresh-button">
+            </lightning-button-icon>
+        </header>
+            <template for:each={groups} for:item="group">
+                <section key={group.key} class="history-group">
+                    <!-- Parent group heading is not collapsible -->
+                    <div class="history-group-heading">
+                        <h2 class="group-title">
+                            {group.label}
+                        </h2>
+                        <template lwc:if={group.subtitle}>
+                            <div class="group-subtitle">
+                                {group.subtitle}
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Individual session cards remain collapsible -->
+                    <div class="history-group-body">
+                        <template for:each={group.sessions} for:item="item">
+                            <!--child component-->
+                            <c-login-history-event key={item.key} session={item.session} session-index={item.index} date-label={item.dateLabel} is-most-recent={item.isMostRecent}>
+                            </c-login-history-event>
+                        </template>
+                    </div>
+                </section>
+            </template>
+        </div>
+    </template>
+
+    <template lwc:elseif={responseMessage}>
+        <div class="empty-message">
+            {responseMessage}
+        </div>
+    </template>
+
+    <template lwc:else>
+        <div class="empty-message">
+            No login history found.
+        </div>
+    </template>
+</template>

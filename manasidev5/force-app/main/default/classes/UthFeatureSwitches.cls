@@ -119,6 +119,12 @@ public with sharing class UthFeatureSwitches {
         upsert featureSwitches;
     } 
 
+    public static void enableAwaabsHazardRT() {
+        FeatureSwitches__c featureSwitches = getOrCreateFeatureSwitches();
+        featureSwitches.EnableCaseAwaabsLawHazardRT__c = true;
+        upsert featureSwitches;
+    }
+
     public static void enableByPassCaseMilestoneRecalcLogic() {
         FeatureSwitches__c featureSwitches = getOrCreateFeatureSwitches();
         featureSwitches.BypassCaseMilestoneRecalcLogic__c = true;

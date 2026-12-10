@@ -226,7 +226,7 @@ public with sharing class CaseSLACalculationServiceTest {
         Id caseRecId = TriggerTestUtility.getFakeId(Case.SObjectType);
         Id contactRecId = TriggerTestUtility.getFakeId(Contact.SObjectType);
         List <Case> newList = new List <Case>{UthCase.buildFakeCaseWithType(
-            caseRecId,  
+            caseRecId, 
             contactRecId, 
             UserInfo.getUserId(),
             CaseDecorator.CASETYPE_DECANT,

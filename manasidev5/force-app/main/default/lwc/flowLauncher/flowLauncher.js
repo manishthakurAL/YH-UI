@@ -1,14 +1,13 @@
 import { LightningElement, wire, api } from 'lwc';
-import { NavigationMixin } from 'lightning/navigation';
 import { CurrentPageReference } from 'lightning/navigation';
-import { getRecord } from 'lightning/uiRecordApi';
 import userId from '@salesforce/user/Id';
 import isGuest from '@salesforce/user/isGuest';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 export default class FlowLauncher extends LightningElement {
-    @api flowName = 'SF_Community_Create_Web_to_Case';
-    @api requestType = 'ending-my-tenancy';
+    @api flowName;
+    @api requestType;
+    @api origin;
     
     isFlowActive = false;
     flowInputVariables = [];

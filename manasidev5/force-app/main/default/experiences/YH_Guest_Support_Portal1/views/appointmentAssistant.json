@@ -1,0 +1,59 @@
+{
+  "appPageId" : "d04aea56-4f43-43c1-9949-35f46786f71a",
+  "componentName" : "siteforce:sldsOneColLayout",
+  "dataProviders" : [ ],
+  "id" : "3aa7ca8b-fe83-429d-82ef-dee388f66f51",
+  "label" : "Appointment Assistant",
+  "regions" : [ {
+    "id" : "afee69c8-7ad0-42ac-9724-c44e47a7c364",
+    "regionName" : "header",
+    "type" : "region"
+  }, {
+    "components" : [ {
+      "componentAttributes" : {
+        "bShowCancelBtn" : false,
+        "bShowContactTechBtn" : false,
+        "bShowRescheduleBtn" : false,
+        "customerMarkerIconLink" : "",
+        "rescheduleApptURL" : "",
+        "sContactCenterPhoneNumber" : "",
+        "showETA" : true,
+        "showMap" : false,
+        "showTech" : true,
+        "showTechImage" : false,
+        "teamMemberMarkerIconLink" : "",
+        "unMaskTechLocation" : false
+      },
+      "componentName" : "FSAA:appointmentAssistantMain",
+      "id" : "c4d918b5-c020-4a1d-a8c8-36b9f2435868",
+      "renderPriority" : "NEUTRAL",
+      "renditionMap" : { },
+      "type" : "component"
+    } ],
+    "id" : "8c28b94c-235d-4d7a-980e-2c31c5776cdf",
+    "regionName" : "content",
+    "type" : "region"
+  }, {
+    "id" : "f4e59d29-f33e-46fb-967f-6988ec19f98c",
+    "regionName" : "footer",
+    "type" : "region"
+  }, {
+    "components" : [ {
+      "componentAttributes" : {
+        "customHeadTags" : "",
+        "description" : "",
+        "title" : "Appointment Assistant"
+      },
+      "componentName" : "forceCommunity:seoAssistant",
+      "id" : "f96e31f7-3f5b-4149-9785-4e339725c0c8",
+      "renditionMap" : { },
+      "type" : "component"
+    } ],
+    "id" : "5fe5ee1d-af5a-4d9b-bb8e-0c148d9fba46",
+    "regionName" : "sfdcHiddenRegion",
+    "type" : "region"
+  } ],
+  "themeLayoutType" : "Inner",
+  "type" : "view",
+  "viewType" : "custom-appointmentassistant"
+}

@@ -50,6 +50,8 @@ public with sharing class UthCase {
             RecordTypeId = CaseDecorator.RECORD_TYPE_ID_COMPLAINTS,
             Status = CaseDecorator.STATUS_INITIAL_COMPLAINT,
             Type = CaseDecorator.TYPE_COMPLAINT,
+            Department__c = CaseDecorator.DEPARTMENT_CEC,
+            Complaint_Type__c = CaseDecorator.COMPLAINT_TYPE_POOR_COOMS,
             SubStatus__c = '',
             OriginalReceivedDateTime__c = System.now()
         );
@@ -165,6 +167,13 @@ public with sharing class UthCase {
     public static Case buildTenancyCase(Id contactId, Id propertyId, String caseType){
         Case caseRecord = buildTenancyCase(contactId, propertyId);
         caseRecord.CaseType__c = caseType;
+        return caseRecord;
+    }
+
+    public static Case createTenancyCase(Id contactId, Id propertyId, String caseType){
+        Case caseRecord = buildTenancyCase(contactId, propertyId, caseType);
+        caseRecord.CaseType__c = caseType;
+        insert caseRecord;
         return caseRecord;
     }
 
@@ -702,9 +711,27 @@ public with sharing class UthCase {
     public static Case get(Id caseId){
         return Database.query('SELECT '+
 			String.join(new List<String>(Case.getSObjectType().getDescribe().fields.getMap().keySet()), ',') +
-                        //add more feilds from related object as and wehn required
 			' FROM Case ' + 
             ' WHERE Id = \'' + caseId + '\'' +
+			' ORDER BY Id'
+		);
+    }
+
+    public static List<Case> getCasesByRecordType(String recordTypeId){
+        return Database.query('SELECT '+
+			String.join(new List<String>(Case.getSObjectType().getDescribe().fields.getMap().keySet()), ',') +
+			' FROM Case ' + 
+            ' WHERE RecordTypeId = \'' + recordTypeId + '\'' +
+			' ORDER BY Id'
+		);
+    }
+
+    public static List<Case> getCasesByRecordType(String recordTypeId, String priority){
+        return Database.query('SELECT '+
+			String.join(new List<String>(Case.getSObjectType().getDescribe().fields.getMap().keySet()), ',') +
+			' FROM Case ' + 
+            ' WHERE RecordTypeId = \'' + recordTypeId + '\'' +
+			' AND Priority = \'' + priority + '\'' +
 			' ORDER BY Id'
 		);
     }
@@ -731,6 +758,9 @@ public with sharing class UthCase {
         caseRecord.ReasonForContactingOmbudsman__c = 'Test';
         caseRecord.Stage1Decision__c = 'Test';
         caseRecord.Stage2Decision__c = 'Test';
+        caseRecord.CompensationOfferedInitialContact__c = CaseDecorator.NO;
+        caseRecord.CompensationOfferedStage1__c = CaseDecorator.NO;
+        caseRecord.CompensationOfferedStage2__c = CaseDecorator.NO;
     }
     public static void initializeComplaintInitialContactWithEscalatedOutcome(Case caseRecord, DateTime startDateTime){
         caseRecord.OriginalReceivedDateTime__c = startDateTime;
@@ -761,4 +791,134 @@ public with sharing class UthCase {
         Database.SaveResult sr = Database.insert(cseShare,false);
     }    
 
+    public static Case buildAwaabsLawHazardCase(Id contactId, String priority, DateTime receivedDateTime){
+        Case caseRecord = buildAwaabsLawHazardCase(priority);
+        caseRecord.ContactId = contactId;
+        caseRecord.RecordType__c = CaseDecorator.RECORD_TYPE_AWAABSLAW_HAZARD;
+        caseRecord.Status = CaseDecorator.STATUS_NEW;
+        caseRecord.OriginalReceivedDateTime__c = receivedDateTime;
+        return caseRecord;
+    }
+
+    public static Case buildAwaabsLawHazardCaseWithProperty(Id contactId, String priority, String caseType, 
+            String initialHazardLocation, Id propertyId){
+        Case caseRecord = buildAwaabsLawHazardCase(contactId, priority, Datetime.now());
+        caseRecord.CaseType__c = caseType;
+        caseRecord.InitialHazardLocation__c = initialHazardLocation;
+        caseRecord.Property__c = propertyId;
+        return caseRecord;
+    }
+
+    public static Case buildAwaabsLawHazardCase(Id contactId, String priority, String caseType,
+                String initialHazardLocation, String addStreet, String addCity, String addPostalCode){
+        Case caseRecord = buildAwaabsLawHazardCase(contactId, priority, Datetime.now());
+        caseRecord.CaseType__c = caseType;
+        caseRecord.InitialHazardLocation__c = initialHazardLocation;
+        caseRecord.Address__Street__s = addStreet;
+        caseRecord.Address__City__s = addCity;
+        caseRecord.Address__PostalCode__s = addPostalCode;
+        return caseRecord;
+    }
+
+    public static Case buildAwaabsLawHazardCaseWithTenancy(Id contactId, String priority, DateTime receivedDateTime, Id tenancyId){
+        Case caseRecord = buildAwaabsLawHazardCase(contactId, priority, receivedDateTime);
+        caseRecord.Tenancy__c = tenancyId;
+        return caseRecord;
+    }
+
+    public static Case buildAwaabsLawHazardCaseWithTenancy(Id contactId, String priority,  
+            String caseType, String initialHazardLocation, Id tenancyId){
+        Case caseRecord = buildAwaabsLawHazardCaseWithTenancy(contactId, priority, DateTime.now(), tenancyId);
+        caseRecord.CaseType__c = caseType;
+        caseRecord.InitialHazardLocation__c = initialHazardLocation;
+        return caseRecord;
+    }
+
+    public static Case setReportedBySurveyor(Case caseRecord){
+        caseRecord.ReporterType__c = CaseDecorator.REPORTER_TYPE_YH_EMPLOYEE;
+        caseRecord.YHEmployeeDepartment__c = CaseDecorator.YH_EMPLOYEE_DEPARTMENT_ASSETS_SURVEY;
+        return caseRecord;
+    }
+
+    public static Case setOrchardJobNumber(Case caseRecord, String orchardJobNumber){
+        caseRecord.OrchardJobNumber__c = orchardJobNumber;
+        return caseRecord;
+    }
+
+    public static Case setFurtherWorksJobNumber(Case caseRecord, String furtherWorksJobNumber){
+        caseRecord.FurtherWorksJobNumber__c = furtherWorksJobNumber;
+        return caseRecord;
+    }
+
+    public static Case createAwaabsLawHazardCaseWithJobNumbers(Id contactId, String orchardJobNumber, String furtherWorksJobNumber){
+        TriggerBase.bypass('Case');
+        Case hazardCase = buildAwaabsLawHazardCase(contactId, CaseDecorator.PRIORITY_EMERGENCY, DateTime.now());
+        hazardCase.OrchardJobNumber__c = orchardJobNumber;
+        hazardCase.FurtherWorksJobNumber__c = furtherWorksJobNumber;
+        insert hazardCase;
+        TriggerBase.clearBypass('Case');
+        return hazardCase;
+    }
+
+    public static Case setPriorityChangeReason(Case caseRecord){
+        caseRecord.PriorityChangeReasonFreetext__c = CaseDecorator.PRIORITY_CHANGE_REASON_RISK_ASSESSMENT;
+        return caseRecord;
+    }
+
+    public static Case setInspectionCompleted(Case caseRecord, DateTime inspectionCompletedDateTime, String furtherWorksRequired){
+        caseRecord.DatetimeInspectionCompleted__c = inspectionCompletedDateTime;
+        caseRecord.FurtherWorksRequired__c = furtherWorksRequired;
+        return caseRecord;
+    }
+
+    public static Case getAwaabsLawHazardCase(){
+        return [SELECT Id, CaseNumber, Tenancy__c FROM Case WHERE RecordTypeId = :CaseDecorator.RECORD_TYPE_ID_AWAABSLAW_HAZARD ORDER BY CreatedDate ASC LIMIT 1];
+    }
+
+    public static Case buildAwaabsLawHazardCase(String priority){
+        return new Case(
+            RecordTypeId = CaseDecorator.RECORD_TYPE_ID_AWAABSLAW_HAZARD,
+            Priority = priority
+        );
+    }
+
+    public static Case buildAwaabsLawHazardCaseWithFakeId(String priority){
+        return buildAwaabsLawHazardCaseWithFakeId(priority, null, null, null);
+    }
+
+    public static Case buildAwaabsLawHazardCaseWithFakeId(String priority, DateTime receivedDateTime, DateTime inspectionCompletedDateTime, DateTime slaStartDateTime){
+        return buildCaseWithFakeId(CaseDecorator.RECORD_TYPE_ID_AWAABSLAW_HAZARD, priority, receivedDateTime, inspectionCompletedDateTime, slaStartDateTime);
+    }
+
+    public static Case buildCaseWithFakeId(Id recordTypeId, String priority, DateTime receivedDateTime, DateTime inspectionCompletedDateTime, DateTime slaStartDateTime){
+        return new Case(
+            Id = getFakeCaseId(),
+            RecordTypeId = recordTypeId,
+            Priority = priority,
+            OriginalReceivedDateTime__c = receivedDateTime,
+            DatetimeInspectionCompleted__c = inspectionCompletedDateTime,
+            SLAStartDate__c = slaStartDateTime
+        );
+    }
+
+    private static Integer fakeCaseIdCounter = 0;
+
+    public static Id getFakeCaseId(){
+        fakeCaseIdCounter++;
+        String counter = String.valueOf(fakeCaseIdCounter);
+        return Id.valueOf(Case.SObjectType.getDescribe().getKeyPrefix() + '0'.repeat(12 - counter.length()) + counter);
+    }
+
+    public static Case buildGeneralEnquiryCaseByCaseType(Id contactId, String caseType){
+        Case caseRecord = new Case(
+            ContactId = contactId,
+            RecordTypeId = CaseDecorator.RECORD_TYPE_ID_GENERAL_ENQUIRY,
+            Status = CaseDecorator.STATUS_NEW,
+            Type = CaseDecorator.CASE_TYPE_DEVELOPMENT,
+            CaseType__c = caseType
+        );
+
+        setRequiredFields(caseRecord);
+        return caseRecord;
+    }
 }

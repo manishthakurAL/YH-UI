@@ -58,10 +58,13 @@ public class MfaOtpControllerV2Test {
 
         List<Contact> contacts = UthContact.getAll();
         List<User> userOne = UthUser.getUserUsingContactId(new List<Id>{contacts[0].Id});
+        Id loginHistoryId = TriggerTestUtility.getFakeId(LoginHistory.SObjectType);
+        insert UthUserLoginSession.buildPassowrdReset(userOne[0].Id, loginHistoryId);
 
         System.runAs(userOne[0]) {
             Test.startTest();
-                ctrl = new MfaOtpControllerV2();
+                ctrl = new MfaOtpControllerV2(loginHistoryId);
+                ctrl.userLoginSessionService.userLoginSession.LoginHistoryID__c = loginHistoryId;
                 ctrl.selectedMethod = OtpService.METHOD.EMAIL.name();
                 pageRefResult = ctrl.sendCode();
                 msgs = ApexPages.getMessages();
@@ -93,10 +96,13 @@ public class MfaOtpControllerV2Test {
 
         List<Contact> contacts = UthContact.getAll();
         List<User> userOne = UthUser.getUserUsingContactId(new List<Id>{contacts[0].Id});
+        Id loginHistoryId = TriggerTestUtility.getFakeId(LoginHistory.SObjectType);
+        insert UthUserLoginSession.buildPassowrdReset(userOne[0].Id, loginHistoryId);
 
         System.runAs(userOne[0]) {
             Test.startTest();
-                ctrl = new MfaOtpControllerV2();
+                ctrl = new MfaOtpControllerV2(loginHistoryId);
+                ctrl.userLoginSessionService.userLoginSession.LoginHistoryID__c = loginHistoryId;
                 ctrl.selectedMethod = OtpService.METHOD.EMAIL.name();
                 pageRefResult = ctrl.sendCode();
                 msgs = ApexPages.getMessages();
@@ -131,13 +137,16 @@ public class MfaOtpControllerV2Test {
 
         List<Contact> contacts = UthContact.getAll();
         List<User> userOne = UthUser.getUserUsingContactId(new List<Id>{contacts[0].Id});
+        Id loginHistoryId = TriggerTestUtility.getFakeId(LoginHistory.SObjectType);
+        insert UthUserLoginSession.buildPassowrdReset(userOne[0].Id, loginHistoryId);
 
         System.runAs(userOne[0]) {
             UthCustomerTrustedDevice.create(userOne[0].Id);
             Test.startTest();
                 MfaTrustedDeviceService mfaSercive = new MfaTrustedDeviceService();
                 List<CustomerTrustedDevice__c> devices = UthCustomerTrustedDevice.getCustomerTrustedDevicesByIserId(userOne[0].Id);
-                ctrl = new MfaOtpControllerV2();
+                ctrl = new MfaOtpControllerV2(loginHistoryId);
+                ctrl.userLoginSessionService.userLoginSession.LoginHistoryID__c = loginHistoryId;
                 ctrl.selectedMethod = OtpService.METHOD.EMAIL.name();
                 pageRefResult = ctrl.sendCode();
                 msgs = ApexPages.getMessages();
@@ -171,7 +180,7 @@ public class MfaOtpControllerV2Test {
      @isTest
     static void doInitTest(){
         PageReference pageRef = Page.MfaOtpVerificationV2;
-        pageRef.getParameters().put('retUrl','changepassword');
+        pageRef.getParameters().put('retURL','changepassword');
         Test.setCurrentPage(pageRef);
         PageReference pageRefResult;
         List<ApexPages.Message> msgs;
@@ -180,6 +189,8 @@ public class MfaOtpControllerV2Test {
         List<Contact> contacts = UthContact.getAll();
         List<User> userOne = UthUser.getUserUsingContactId(new List<Id>{contacts[0].Id});
         List<User> usertwo= UthUser.getUserUsingContactId(new List<Id>{contacts[1].Id});
+        Id loginHistoryId = TriggerTestUtility.getFakeId(LoginHistory.SObjectType);
+        insert UthUserLoginSession.buildPassowrdReset(userOne[0].Id, loginHistoryId);
         System.runAs(usertwo[0]){
             UthCustomerTrustedDevice.create(usertwo[0].Id);
         }
@@ -189,7 +200,8 @@ public class MfaOtpControllerV2Test {
                 UthCustomerTrustedDevice.create(userOne[0].Id);
             }
             Test.startTest();
-                ctrl = new MfaOtpControllerV2();
+                ctrl = new MfaOtpControllerV2(loginHistoryId);
+                ctrl.userLoginSessionService.userLoginSession.LoginHistoryID__c = loginHistoryId;
                 ctrl.isChangePasswordAttempt = true;
                 ctrl.doInit();             
             Test.stopTest();

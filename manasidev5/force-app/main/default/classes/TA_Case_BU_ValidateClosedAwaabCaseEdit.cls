@@ -2,7 +2,7 @@ public with sharing class TA_Case_BU_ValidateClosedAwaabCaseEdit implements Trig
     
     public void beforeUpdate(List<Case> newList, List<Case> oldList) {
         Map<Id, Case> oldMap = new Map<Id, Case>(oldList); 
-        Set<String> allowedForAll = new Set<String>{CaseDecorator.CASE_FIELD_ORCHARD_JOBNUMBER};
+        Set<String> allowedForAll = new Set<String>{CaseDecorator.CASE_FIELD_ORCHARD_JOBNUMBER, CaseDecorator.CASE_FIELD_FURTHERWORKS_JOBNUMBER};
         Set<String> allowedForTL = CaseDecorator.CASE_AWAABS_EDIT_TL_ALLOWED;
         Set<String> fieldsToIgnore = CaseDecorator.CASE_AWAABS_EDIT_TL_IGNORE_FOMRULA;
         Boolean hasTLPermission = FeatureManagement.checkPermission(CustomPermissionDecorator.CP_ALLOW_TO_CHANGE_CLOSED_DMCCASE);

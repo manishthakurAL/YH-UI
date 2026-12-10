@@ -1,11 +1,19 @@
 import { LightningElement, wire, api, track } from 'lwc';
 import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
+import { getRecord } from 'lightning/uiRecordApi';
 import MUTUAL_EXCHANGE_OBJECT from '@salesforce/schema/YH_Mutual_Exchange__c';
 import MUTUAL_EXCHANGE_APPLICANT_OBJECT from '@salesforce/schema/MutualExchangeApplicant__c';
 import PROPERTY_TYPE_FIELD from '@salesforce/schema/YH_Mutual_Exchange__c.PropertyType__c';
 import TENANT_TYPE_FIELD from '@salesforce/schema/MutualExchangeApplicant__c.TenantType__c';
 import getPropertyMembers from '@salesforce/apex/MutualExchangeController.getPropertyMembers';
 
+const PROPERTY_FIELDS = [
+    'YH_Property__c.Name',
+    'YH_Property__c.Address__Street__s',
+    'YH_Property__c.Address__City__s',
+    'YH_Property__c.Address__PostalCode__s',
+    'YH_Property__c.Address__CountryCode__s'
+];
 export default class MexAddProperty extends LightningElement {
 
     @track _record = {}
@@ -13,7 +21,10 @@ export default class MexAddProperty extends LightningElement {
     @track applicants = [{id:1, disableDelete: true}]
     @api disableAction = false;
     @track _filterPropertyIds = [];
+    @api defaultPropertyId;
     propertyMembers = []
+    defaultPropertyAdded = false;
+    defaultPropertyInitialized = false;
     columns = [
         { label: 'Name', fieldName: 'name', type: 'text', hideDefaultActions: true, },
         { label: 'type', fieldName: 'type', type: 'text', hideDefaultActions: true, },
@@ -60,6 +71,36 @@ export default class MexAddProperty extends LightningElement {
             } else {
                 this.applicants = [{id:1, disableDelete: true}]
             }
+
+            if (
+                this.defaultPropertyId && 
+                !this.defaultPropertyAdded &&
+                this._record.propertyId === this.defaultPropertyId
+            ) {
+                this.defaultPropertyAdded = true;
+                this.dispatchEvent(
+                    new CustomEvent('defaultpropertyloaded', {
+                        detail: this.getExchangePropertyInfo()
+                    })
+                );
+                this.reset();
+            }
+        }
+    }
+
+    @wire(getRecord, {
+        recordId: '$defaultPropertyId',
+        fields: PROPERTY_FIELDS
+    })
+    wiredDefaultProperty({ data, error }) {
+        if (!data || !this.defaultPropertyId || this.defaultPropertyInitialized) {
+            return;
+        }
+
+        this.defaultPropertyInitialized = true;
+        this.initializeDefaultProperty(data);
+        if (error) {
+            console.log('>>> error @ MexAddProperty.wiredDefaultProperty:', JSON.stringify(error));
         }
     }
 
@@ -88,17 +129,25 @@ export default class MexAddProperty extends LightningElement {
         }
     }
 
-    handlePropertyChange(event) {
-        this._filterPropertyIds.push(event.detail.id + '');
+    populateProperty(recordData, propertyId, propertyName) {
+        this._filterPropertyIds.push(propertyId);
         this._record = {
             ...this._record,
-            'propertyId': event.detail.id + '',
-            'propertyName': event.detail.title,
-            'propertyStreet': event.detail.data?.Address__Street__s,
-            'propertyCity': event.detail.data?.Address__City__s,
-            'propertyPostalCode': event.detail.data?.Address__PostalCode__s,
-            'propertyCountry': event.detail.data?.Address__CountryCode__s,
+            propertyId,
+            propertyName,
+            propertyStreet: recordData?.Address__Street__s,
+            propertyCity: recordData?.Address__City__s,
+            propertyPostalCode: recordData?.Address__PostalCode__s,
+            propertyCountry: recordData?.Address__CountryCode__s
         };
+    }
+
+    handlePropertyChange(event) {
+        this.populateProperty(
+            event.detail.data,
+            event.detail.id + '',
+            event.detail.title
+        );
     }
 
     handleTenantTypeChange(event) {
@@ -183,5 +232,21 @@ export default class MexAddProperty extends LightningElement {
         this._filterPropertyIds = this._filterPropertyIds.filter(item => item !== propertyId);
     }
 
-
+    initializeDefaultProperty(propertyRecord) {
+        this._record = {
+            ...this._record,
+            propertyType: 'Internal'
+        };
+    
+        this.populateProperty(
+            {
+                Address__Street__s: propertyRecord.fields.Address__Street__s.value,
+                Address__City__s: propertyRecord.fields.Address__City__s.value,
+                Address__PostalCode__s: propertyRecord.fields.Address__PostalCode__s.value,
+                Address__CountryCode__s: propertyRecord.fields.Address__CountryCode__s.value
+            },
+            propertyRecord.id,
+            propertyRecord.fields.Name.value
+        );
+    }
 }

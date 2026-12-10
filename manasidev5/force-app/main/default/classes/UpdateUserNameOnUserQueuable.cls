@@ -72,6 +72,7 @@ public with sharing class UpdateUserNameOnUserQueuable implements Queueable {
                     aUser.Username       
                 }
             );  
+        body += '<br/>' + Label.EmailFooterPart1 + Label.EmailFooterPart2;    
         Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
         mail.setTargetObjectId(aUser.Id);
         mail.setOrgWideEmailAddressId(this.orgwideEmailAddressId);
@@ -79,5 +80,6 @@ public with sharing class UpdateUserNameOnUserQueuable implements Queueable {
         mail.setHtmlBody(body);
         mail.setSaveAsActivity(false);
         return mail;
+
     }
 }

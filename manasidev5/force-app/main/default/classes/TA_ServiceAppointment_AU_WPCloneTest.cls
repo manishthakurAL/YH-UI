@@ -104,8 +104,8 @@ public with sharing class TA_ServiceAppointment_AU_WPCloneTest {
         
         for(WorkPlan w : wpList){
             system.Assert.areNotEqual(null, w.ServiceAppointment__c);
-            system.Assert.areEqual(true, w.Name.startsWith('Test Plan Template for SA-'));
-            system.Assert.areEqual(true, w.Name.endsWith('- Tech Resource'));
+            system.Assert.areEqual(true, w.Name.startsWith('Test Plan Template - SA-'));
+            system.Assert.areEqual(true, w.Name.endsWith(' : Dispatched'));
             system.Assert.areEqual(1, w.WorkSteps.size());
         }        
 
@@ -169,8 +169,8 @@ public with sharing class TA_ServiceAppointment_AU_WPCloneTest {
         system.Assert.areEqual(4, wpMap.size());
         for(WorkPlan wpRec : wpMap.values()){
             system.Assert.areNotEqual(null, wpRec.ServiceAppointment__c);
-            system.Assert.areEqual(true, wpRec.Name.startsWith('Test Plan Template for SA-'));
-            system.Assert.areEqual(true, wpRec.Name.endsWith('- Tech Resource'));
+            system.Assert.areEqual(true, wpRec.Name.startsWith('Test Plan Template - SA-'));
+            system.Assert.areEqual(true, wpRec.Name.endsWith(' : Dispatched'));
             system.Assert.areEqual(1, wpRec.WorkSteps.size());
         }
         list<WorkPlanShare> wpShareList = UthWorkPlanShare.getAll(new list<Id>(wpMap.keyset()), new list<Id>{UthServiceResource.getAll()[0].RelatedRecordId});

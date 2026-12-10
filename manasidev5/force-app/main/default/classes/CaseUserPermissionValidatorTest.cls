@@ -4,7 +4,6 @@ public with sharing class CaseUserPermissionValidatorTest {
     @testSetup
     static void setUpTestData(){
 
-        
         TriggerBase.bypass('Account');
         TriggerBase.bypass('Contact');
         TriggerBase.bypass('Case');
@@ -151,7 +150,6 @@ public with sharing class CaseUserPermissionValidatorTest {
             caseRecord.Status = CaseDecorator.STATUS_STAGE_ONE;
             update caseRecord;
             caseRecord.Status =  CaseDecorator.STATUS_STAGE_TWO;
-
             update caseRecord;
         }
         Test.stopTest();
@@ -1171,4 +1169,197 @@ public with sharing class CaseUserPermissionValidatorTest {
         }
         Assert.areEqual(true, actualErrorMsg.contains(expectedErrorMsg), 'Should throw an error when creating a case');
     }
+
+    @isTest
+    static void test_AwaabsHazardCreateSuccess(){
+        UthFeatureSwitches.enableAwaabsHazardRT();
+        Exception ex;
+        System.runAs(new User(Id = UserInfo.getUserId())){
+        Id permissionSetId = UthPermissionSet.getByName(UthPermissionSet.PROFILE_NAME_AWAABS_HAZARD_CASE_CREATE_AT_NEW).Id;
+            Id currentUserId = UthUser.createNonAdminUser(UserDecorator.ROLE_CUSTOMER_EXPERIENCE_ADVISOR, UserDecorator.PROFILE_CUSTOMER_SUCCESS);
+        
+        PermissionSetAssignment permissionSetAssignment = UthPermissionSet.getPermissionSetAssignment(currentUserId, permissionSetId);
+        if (permissionSetAssignment == null) {
+            UthPermissionSet.setPermissionSet(currentUserId, permissionSetId);
+        }
+
+        Contact contact = UthContact.getAll().get(0);
+        Test.startTest();
+        System.runAs(new User(Id = currentUserId)) {
+            try {
+               Case awaabsHazardCaseRecord = UthCase.buildAwaabsLawHazardCase(contact.Id);
+               insert awaabsHazardCaseRecord;
+            }catch(Exception exp){
+                    ex = exp;
+            }
+        }
+        Test.stopTest(); 
+        }
+        Assert.areEqual(null, ex, 'Should not throw an error when creating a awaabs hazard case');
+    }
+
+    @isTest
+    static void test_AwaabsHazardCreateFailure(){
+        UthFeatureSwitches.enableAwaabsHazardRT();
+        String expectedErrorMsg = Label.CasePermissionValidationError;
+        String actualErrorMsg = '';
+        Contact contact = UthContact.getAll().get(0);
+        Test.startTest();
+        try {
+            Case awaabsHazardCaseRecord = UthCase.buildAwaabsLawHazardCase(contact.Id);
+            insert awaabsHazardCaseRecord;
+        }catch(Exception exp){
+            actualErrorMsg = exp.getMessage();
+        }
+        Test.stopTest();
+        Assert.areEqual(true, actualErrorMsg.contains(expectedErrorMsg), 'Should throw an error when creating a case');
+    }
+
+     @isTest
+    static void test_AwaabsHazardUpdateNewSuccess(){
+        UthFeatureSwitches.enableAwaabsHazardRT();
+        Exception ex;
+        Id currentUserId;
+        System.runAs(new User(Id = UserInfo.getUserId())){
+            Id permissionSetId = UthPermissionSet.getByName(UthPermissionSet.PROFILE_NAME_AWAABS_HAZARD_CASE_CREATE_AT_NEW).Id;
+            currentUserId = UthUser.createNonAdminUser(UserDecorator.ROLE_CUSTOMER_EXPERIENCE_ADVISOR, UserDecorator.PROFILE_CUSTOMER_SUCCESS);
+            
+            PermissionSetAssignment permissionSetAssignment = UthPermissionSet.getPermissionSetAssignment(currentUserId, permissionSetId);
+            if (permissionSetAssignment == null) {
+                UthPermissionSet.setPermissionSet(currentUserId, permissionSetId);
+            }
+
+            permissionSetId = UthPermissionSet.getByName(UthPermissionSet.PROFILE_NAME_AWAABS_HAZARD_CASE_UPDATE_AT_NEW).Id;
+            permissionSetAssignment = UthPermissionSet.getPermissionSetAssignment(currentUserId, permissionSetId);
+            if (permissionSetAssignment == null) {
+                UthPermissionSet.setPermissionSet(currentUserId, permissionSetId);
+            }
+        }
+
+        Contact contact = UthContact.getAll().get(0);
+        Test.startTest();
+        System.runAs(new User(Id = currentUserId)) {
+            Case awaabsHazardCaseRecord = UthCase.buildAwaabsLawHazardCase(contact.Id);
+            insert awaabsHazardCaseRecord;
+            try {
+                MetadataTriggerHandler.bypass(TA_Case_BU_MilestoneValidator.class.getName());
+               update awaabsHazardCaseRecord;
+                MetadataTriggerHandler.clearBypass(TA_Case_BU_MilestoneValidator.class.getName());
+            }catch(Exception exp){
+                    ex = exp;
+            }
+        }
+        Test.stopTest(); 
+        Assert.areEqual(null, ex, 'Should not throw an error when updating a case');
+    }
+
+    @isTest
+    static void test_AwaabsHazardUpdateNewFailure(){
+        UthFeatureSwitches.enableAwaabsHazardRT();
+        String expectedErrorMsg = Label.CasePermissionValidationError;
+        String actualErrorMsg = '';
+        Id currentUserId;
+        System.runAs(new User(Id = UserInfo.getUserId())){
+            Id permissionSetId = UthPermissionSet.getByName(UthPermissionSet.PROFILE_NAME_AWAABS_HAZARD_CASE_CREATE_AT_NEW).Id;
+            currentUserId = UthUser.createNonAdminUser(UserDecorator.ROLE_CUSTOMER_EXPERIENCE_ADVISOR, UserDecorator.PROFILE_CUSTOMER_SUCCESS);
+            
+            PermissionSetAssignment permissionSetAssignment = UthPermissionSet.getPermissionSetAssignment(currentUserId, permissionSetId);
+            if (permissionSetAssignment == null) {
+                UthPermissionSet.setPermissionSet(currentUserId, permissionSetId);
+            }
+        }
+
+        Case awaabsHazardCaseRecord;
+        Contact contact = UthContact.getAll().get(0);
+        Test.startTest();
+        System.runAs(new User(Id = currentUserId)) {
+            awaabsHazardCaseRecord = UthCase.buildAwaabsLawHazardCase(contact.Id);
+            insert awaabsHazardCaseRecord;
+            try {                
+                MetadataTriggerHandler.bypass(TA_Case_BU_MilestoneValidator.class.getName());
+                update awaabsHazardCaseRecord;
+                MetadataTriggerHandler.clearBypass(TA_Case_BU_MilestoneValidator.class.getName());
+             }catch(Exception exp){
+                 actualErrorMsg = exp.getMessage();
+             }
+        }        
+        Test.stopTest();
+        Assert.areEqual(true, actualErrorMsg.contains(expectedErrorMsg), 'Should throw an error when updating the case');
+    }
+
+     @isTest
+    static void test_AwaabsHazardStatusInprogressUpdateSuccess(){
+        UthFeatureSwitches.enableAwaabsHazardRT();
+        Exception ex;
+        Id currentUserId;
+        System.runAs(new User(Id = UserInfo.getUserId())){
+            Id permissionSetId = UthPermissionSet.getByName(UthPermissionSet.PROFILE_NAME_AWAABS_HAZARD_CASE_CREATE_AT_NEW).Id;
+            currentUserId = UthUser.createNonAdminUser(UserDecorator.ROLE_CUSTOMER_EXPERIENCE_ADVISOR, UserDecorator.PROFILE_CUSTOMER_SUCCESS);
+            
+            PermissionSetAssignment permissionSetAssignment = UthPermissionSet.getPermissionSetAssignment(currentUserId, permissionSetId);
+            if (permissionSetAssignment == null) {
+                UthPermissionSet.setPermissionSet(currentUserId, permissionSetId);
+            }
+
+            permissionSetId = UthPermissionSet.getByName(UthPermissionSet.PROFILE_NAME_AWAABS_HAZARD_CASE_UPDATE).Id;
+            permissionSetAssignment = UthPermissionSet.getPermissionSetAssignment(currentUserId, permissionSetId);
+            if (permissionSetAssignment == null) {
+                UthPermissionSet.setPermissionSet(currentUserId, permissionSetId);
+            }
+        }
+
+        Contact contact = UthContact.getAll().get(0);
+        Test.startTest();
+        System.runAs(new User(Id = currentUserId)) {
+            Case awaabsHazardCaseRecord = UthCase.buildAwaabsLawHazardCase(contact.Id);
+            insert awaabsHazardCaseRecord;
+            try {
+                awaabsHazardCaseRecord.Status = 'In Progress';
+                MetadataTriggerHandler.bypass(TA_Case_BU_MilestoneValidator.class.getName());
+                update awaabsHazardCaseRecord;
+                MetadataTriggerHandler.clearBypass(TA_Case_BU_MilestoneValidator.class.getName());
+            }catch(Exception exp){
+                ex = exp;
+            }
+        }
+        Test.stopTest(); 
+        Assert.areEqual(null, ex, 'Should not throw an error when updating a case');
+    }
+
+     @isTest
+    static void test_AwaabsHazardStatusInprogressUpdateFailure(){
+        String expectedErrorMsg = Label.CasePermissionValidationError;
+        String actualErrorMsg = '';
+        UthFeatureSwitches.enableAwaabsHazardRT();
+        Exception ex;
+        Id currentUserId;
+        System.runAs(new User(Id = UserInfo.getUserId())){
+            Id permissionSetId = UthPermissionSet.getByName(UthPermissionSet.PROFILE_NAME_AWAABS_HAZARD_CASE_CREATE_AT_NEW).Id;
+            currentUserId = UthUser.createNonAdminUser(UserDecorator.ROLE_CUSTOMER_EXPERIENCE_ADVISOR, UserDecorator.PROFILE_CUSTOMER_SUCCESS);
+            
+            PermissionSetAssignment permissionSetAssignment = UthPermissionSet.getPermissionSetAssignment(currentUserId, permissionSetId);
+            if (permissionSetAssignment == null) {
+                UthPermissionSet.setPermissionSet(currentUserId, permissionSetId);
+            }
+        }
+
+        Contact contact = UthContact.getAll().get(0);
+        Test.startTest();
+        System.runAs(new User(Id = currentUserId)) {
+            Case awaabsHazardCaseRecord = UthCase.buildAwaabsLawHazardCase(contact.Id);
+            insert awaabsHazardCaseRecord;
+            try {
+                awaabsHazardCaseRecord.Status = 'In Progress';
+                MetadataTriggerHandler.bypass(TA_Case_BU_MilestoneValidator.class.getName());
+                update awaabsHazardCaseRecord;
+                MetadataTriggerHandler.clearBypass(TA_Case_BU_MilestoneValidator.class.getName());
+            }catch(Exception exp){
+                ex = exp;
+                actualErrorMsg = ex.getMessage();
+            }
+        }
+        Test.stopTest(); 
+        Assert.areEqual(true, actualErrorMsg.contains(expectedErrorMsg), 'Should throw an error when updating the case');
+    }
+
 }

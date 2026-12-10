@@ -9,6 +9,8 @@ public with sharing class ManageAlertBasedOnSobjectFactory {
             handler = new ManageAlertAdvocateImpl();
         } else if (type == Account.SObjectType) {
             handler = new ManageAlertPersonAccountImpl();
+        } else if (type == RiskAssessment__c.SObjectType) {
+            handler = new ManageAlertRiskAssessmentImpl();
         } else {
             throw new ManageAlertFactoryException('Class implementation not found for ' + type + ' object'); 
         }

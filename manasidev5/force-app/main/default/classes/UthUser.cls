@@ -58,7 +58,7 @@ public class UthUser {
     }
 
     public static List<User> getUserUsingContactId(List<Id> contactIds){
-        return [SELECT Id, IsActive, Username, Email, Contact.MobilePhone, Contact.Id, Contact.Name
+        return [SELECT Id, IsActive, Username, Name, FirstName, LastName, Email, Contact.MobilePhone, Contact.Id, Contact.Name
             FROM User 
             WHERE ContactId IN : contactIds];
     }

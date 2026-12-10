@@ -1,4 +1,12 @@
 public with sharing class CaseService {
+    private Case caseRec;
+
+    public CaseService(){}
+
+    public CaseService(Case caseRec){
+        this.caseRec = caseRec;
+    }
+
     public static final String ERROR_MESSAGE  = 'Only admin user are allowed to set Origin as System';
     public static void createSchemeCases(Set<Id> tenancyId) {
         if(!tenancyId.isEmpty()){
@@ -61,10 +69,19 @@ public with sharing class CaseService {
         List<Case> cases = new List<Case>();
         if(recordId != null){
             cases = [SELECT Id, Tenancy__c, Tenancy__r.PropertyAddress__c, Tenancy__r.Active__c,
-                        Tenancy__r.YH_TenancyNumber__c, Tenancy__r.OrchardPropertyReferenceNumber__c
+                        Tenancy__r.YH_TenancyNumber__c, Tenancy__r.OrchardPropertyReferenceNumber__c, Tenancy__r.StartDate__c
                     FROM Case
                         WHERE Id =: recordId];
         }
         return cases;
+    }
+
+    public Boolean isAwaabsHazardReportedForCommunalRepair(){
+        Boolean retVal;
+        if(this.caseRec != null && !String.isBlank(this.caseRec.InitialHazardLocation__c)){
+            retVal = this.caseRec.InitialHazardLocation__c != 
+                    CaseDecorator.CASE_INITIAL_HAZARD_LOCATION_WITHIN_HOME_OR_PVT_GARDERN;
+        }
+        return retVal;
     }
 }

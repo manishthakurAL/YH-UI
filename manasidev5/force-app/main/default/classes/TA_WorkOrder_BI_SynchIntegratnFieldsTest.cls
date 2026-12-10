@@ -17,6 +17,7 @@ public with sharing class TA_WorkOrder_BI_SynchIntegratnFieldsTest {
         Assert.isNotNull(workOrderRecord.LastSalesforceIntStatusTSinMS__c, 'Integration Salesforce Timestamp should be populated');
         Assert.areEqual(SobjectRecordChangeDetectorDecorator.CREATED_IN_SYSTEM_SALESFORCE, workOrderRecord.CreatedInSystem__c, 'Created In system is SF');
         Assert.isNull(workOrderRecord.LastSynchDirection__c, 'Last synch direction should be blank');
+        Assert.areNotEqual(WorkOrderDecorator.JOB_STATUS_ISSUED, workOrderRecord.JobIssueStatus__c, 'Job issue status should be set to not issued');
     }
 
      @isTest
@@ -37,6 +38,6 @@ public with sharing class TA_WorkOrder_BI_SynchIntegratnFieldsTest {
         Assert.isNull(workOrderRecord.LastSynchDirection__c, 'Last synch direction should be blank');
         Assert.areEqual(timestampInMs, workOrderRecord.LastMuleSoftSyncedTSinMS__c, 'Mulesoft TS should not be changed');
         Assert.areEqual(timestampInMs, workOrderRecord.LastMuleSoftIntStatusTSinMS__c, 'Mulesoft TS should not be changed');
-
+        Assert.areEqual(WorkOrderDecorator.JOB_STATUS_ISSUED, workOrderRecord.JobIssueStatus__c, 'Job issue status should be set to issued');
     }
 }

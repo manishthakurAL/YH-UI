@@ -15,8 +15,8 @@ export default class TileCards extends LightningElement {
         }
     }
 
-    get repairUrl(){return this.customerPortalUrl ? `${this.customerPortalUrl}report-a-repair` : '#';}
-    get rentUrl(){return this.customerPortalUrl ? `${this.customerPortalUrl}rent` : '#';}
-    get myDetailsUrl(){return this.customerPortalUrl ? `${this.customerPortalUrl}comm-my-account` : '#';}
-    get submitCaseUrl(){return this.customerPortalUrl ? `${this.customerPortalUrl}case-management` : '#';}
+    get repairUrl(){return this.customerPortalUrl ? `${this.customerPortalUrl}/s/report-a-repair` : '#';}
+    get rentUrl(){return this.customerPortalUrl ? `${this.customerPortalUrl}/s/rent` : '#';}
+    get myDetailsUrl(){return this.customerPortalUrl ? `${this.customerPortalUrl}/s/comm-my-account` : '#';}
+    get submitCaseUrl(){return this.customerPortalUrl ? `${this.customerPortalUrl}/s/case-management` : '#';}
 }

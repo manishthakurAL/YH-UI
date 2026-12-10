@@ -50,10 +50,6 @@
             if (response.getState() === 'SUCCESS' && response.getReturnValue()) {
                 items = response.getReturnValue();
             }
-            if (!items.length) {
-                // Builder preview / menu not found — keep layout intact
-                items = self.getFallbackItems();
-            }
             items.forEach(function (item) {
                 item.icon = iconMap[(item.label || '').toLowerCase()] || 'utility:home';
             });
@@ -96,23 +92,9 @@
                 component.set('v.userName', u.name);
                 component.set('v.userInitials', u.initials);
                 component.set('v.userSubtitle', u.subtitle);
-            } else {
-                component.set('v.userName', 'Guest');
-                component.set('v.userInitials', 'G');
-                component.set('v.userSubtitle', '');
-            }
+                component.set('v.userClass', 'yh-avatar')
+            } 
         });
         $A.enqueueAction(action);
-    },
-
-    getFallbackItems: function () {
-        return [
-            { label: $A.get('$Label.c.CP_Home'), actionValue: '/' },
-            { label: $A.get('$Label.c.CP_Repairs'), actionValue: '' },
-            { label: $A.get('$Label.c.CP_RentAndPayments'), actionValue: '' },
-            { label: $A.get('$Label.c.CP_MyCases'), actionValue: '' },
-            { label: $A.get('$Label.c.CP_MyHome'), actionValue: '' },
-            { label: $A.get('$Label.c.CP_GetInTouch'), actionValue: '' }
-        ];
     }
 })

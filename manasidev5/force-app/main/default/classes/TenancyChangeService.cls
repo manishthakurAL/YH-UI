@@ -144,6 +144,7 @@ public with sharing class TenancyChangeService {
         Map<Id, String> tenancyChangeErrorById = new Map<Id, String>();
         MemberService memberService = new MemberService();
         ContactService contactService = new ContactService();
+        TenancyService tenancyService = new TenancyService();
 
         for(TenancyChange__c tenancyChangeRecord : this.tenancyChangeByCaseIdMap.values()){
             Boolean isTenantCaseRolePresent = false;
@@ -177,6 +178,17 @@ public with sharing class TenancyChangeService {
                         }
                     }
                 }
+            }
+
+            if (tenancyChangeRecord.ParentCaseType__c ==  CaseDecorator.CASE_TYPE_DEATH_OF_TENENT_SUCCESSOR && 
+                    tenancyChangeRecord.CaseOutcome__c == CaseDecorator.CASE_OUTCOME_COMPLETED) {
+                Id tenancyId = caseByCaseIdMap.get(tenancyChangeRecord.Case__c)?.Tenancy__c;                
+                tenancyToUpdate.add(
+                    tenancyService.setSuccessionGranted(
+                        tenancyId, 
+                        true
+                    )
+                );
             }
 
             if(tenancyChangeRecord.ParentCaseType__c ==  CaseDecorator.CASE_TYPE_SOLE_TO_JOINT){

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Diagnostic And Logging Tool</masterLabel>
+    <description>Reusable diagnostic tool container with M3 Central and Search SOR&#39;s tabs, visible based on custom permissions. Callable from flows, quick actions, record pages, app pages, home pages and tabs.</description>
+    <targets>
+        <target>lightning__FlowScreen</target>
+        <target>lightning__RecordAction</target>
+        <target>lightning__RecordPage</target>
+        <target>lightning__AppPage</target>
+        <target>lightning__HomePage</target>
+        <target>lightning__Tab</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <property name="profileId" type="String" label="Profile ID" description="Value passed as the ID parameter in the M3 Central iframe URL" />
+            <property name="wpm" type="String" label="WPM" description="Value passed as the wpm parameter in the M3 Central iframe URL" />
+            <property name="sorResultHandler" type="String" label="SOR Result Handler" description="What happens to the SORs when the user clicks Submit. Choose Integrate with Flow to return the selected SORs to the screen flow." datasource="apex://DTIntegrationPicklist" default="None" />
+            <property name="showSorSearch" type="Boolean" label="Show Search SOR's Tab" description="Show or hide the Search SOR's tab." default="true" />
+            <property name="showSORAddedList" type="Boolean" label="Show SORs Added List" description="Show or hide the SORs Added List panel." default="true" />
+            <property name="selectedSors" type="apex://DTSor[]" label="Selected SORs" description="List of SORs selected in the Diagnostic Tool, returned when SOR Result Handler is Integrate with Flow." role="outputOnly" />
+            <property name="portalRepairEmail" type="String" label="Portal Repair Email (deprecated, unused)" description="No longer used by the component. Kept because flow version SF_Report_A_Repair-18 still references it." />
+        </targetConfig>
+        <targetConfig targets="lightning__RecordPage,lightning__AppPage,lightning__HomePage">
+            <property name="profileId" type="String" label="Profile ID" description="Value passed as the ID parameter in the M3 Central iframe URL" />
+            <property name="wpm" type="String" label="WPM" description="Value passed as the wpm parameter in the M3 Central iframe URL" />
+            <property name="sorResultHandler" type="String" label="SOR Result Handler" description="What happens to the SORs when the user clicks Submit." datasource="apex://DTIntegrationPicklist" default="None" />
+            <property name="showSorSearch" type="Boolean" label="Show Search SOR's Tab" description="Show or hide the Search SOR's tab." default="true" />
+            <property name="showSORAddedList" type="Boolean" label="Show SORs Added List" description="Show or hide the SORs Added List panel." default="true" />
+            <property name="portalRepairEmail" type="String" label="Portal Repair Email (deprecated, unused)" description="No longer used by the component. Kept because flow version SF_Report_A_Repair-18 still references it." />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

@@ -124,4 +124,16 @@ public with sharing class CustomerPortalSettingsDecorator {
         }
         private set; 
     }
+
+    public Integer loginHistoryDataLimitInDays{ 
+        get{
+            if(this.loginHistoryDataLimitInDays == null){
+                this.loginHistoryDataLimitInDays = this.customerPortalSettings.LoginHistoryDataLimitInDays__c != null ? 
+                    Integer.valueOf(this.customerPortalSettings.LoginHistoryDataLimitInDays__c) :
+                    180;
+            }
+            return this.loginHistoryDataLimitInDays;
+        }
+        private set; 
+    }
 }

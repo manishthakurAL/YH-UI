@@ -5,9 +5,15 @@ public with sharing class TA_Case_BU_AwaabReasonPriorityChangeReqd implements Tr
 
         for (Case acase : newList) {
             Case oldCaseRecord = oldMap.get(acase.Id); 
-            if (acase.RecordTypeId == CaseDecorator.RECORD_TYPE_ID_AWAABSLAW && 
-                        acase.Priority != oldCaseRecord.Priority &&
-                        String.isNotBlank(oldCaseRecord.Priority) && String.isBlank(acase.PriorityChangeReason__c )) {
+            if(acase.RecordTypeId == CaseDecorator.RECORD_TYPE_ID_AWAABSLAW_HAZARD && 
+                    acase.Priority != oldCaseRecord.Priority && 
+                    UserInfo.getProfileId() != UserDecorator.PROFILE_SYSTEM_ADMINISTRATOR_ID &&
+                    acase.Status == CaseDecorator.Status_NEW){
+                acase.addError(Label.AwaabHazardPriorityChangeNotAllowedInNewStage);
+            }else if ((acase.RecordTypeId == CaseDecorator.RECORD_TYPE_ID_AWAABSLAW || 
+                        acase.RecordTypeId == CaseDecorator.RECORD_TYPE_ID_AWAABSLAW_HAZARD) && 
+                    acase.Priority != oldCaseRecord.Priority &&
+                    String.isNotBlank(oldCaseRecord.Priority) && String.isBlank(acase.PriorityChangeReason__c )) {
               acase.addError(Label.AwaabReasonForPriorityRequired);
             }
         }

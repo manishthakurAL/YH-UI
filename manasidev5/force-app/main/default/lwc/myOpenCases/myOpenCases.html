@@ -6,9 +6,6 @@
             <template for:each={cases} for:item="caseItem">
                 <div class="case-card" key={caseItem.caseNumber}>
                     <p class="case-meta">{caseItem.caseMeta}</p>
-                    <template lwc:if={caseItem.description}>
-                        <p class="case-description">{caseItem.description}</p>
-                    </template>
                     <p class="case-opened">Opened: {caseItem.formattedOpenedDate}</p>
                     <span class="badge">{caseItem.status}</span>
                 </div>

@@ -62,4 +62,22 @@ public with sharing class TA_WorkOrder_BI_LinkCaseToWorkOrderTest {
         Assert.areEqual(UthCase.getAll()[1].Id, UthWorkOrder.getAllWOsWithSAs()[2].CaseId, 'Work Order should be related to case' );
    }
 
+    @isTest
+    static void insertWorkOrderMatchHazardCaseOrchardJobNumber(){
+        Case hazardCase = UthCase.createAwaabsLawHazardCaseWithJobNumbers(UthContact.getAll()[0].Id, '5001', null);
+        Test.startTest();
+            WorkOrder workOrder = UthWorkOrder.create('5001');
+        Test.stopTest();
+        Assert.areEqual(hazardCase.Id, UthWorkOrder.getById(workOrder.Id).CaseId, 'Work Order should be related to the hazard case' );
+    }
+
+    @isTest
+    static void insertWorkOrderMatchHazardCaseFurtherWorksJobNumber(){
+        Case hazardCase = UthCase.createAwaabsLawHazardCaseWithJobNumbers(UthContact.getAll()[0].Id, null, '5002,5003');
+        Test.startTest();
+            WorkOrder workOrder = UthWorkOrder.create('5003');
+        Test.stopTest();
+        Assert.areEqual(hazardCase.Id, UthWorkOrder.getById(workOrder.Id).CaseId, 'Work Order should be related to the hazard case' );
+    }
+
 }

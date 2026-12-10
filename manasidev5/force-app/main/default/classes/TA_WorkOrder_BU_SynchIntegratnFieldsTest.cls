@@ -68,6 +68,100 @@ public with sharing class TA_WorkOrder_BU_SynchIntegratnFieldsTest {
     }
 
     @isTest
+    static void testWOUpdateFromOrchardOldStatusInProgressFurUpd(){
+        WorkOrder workOrderRecord = UthWorkOrder.build('12345',  UthPricebook.getCustomPricebook()[0].Id, System.today(), null);
+        workOrderRecord.IntegrationStatus__c = SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS_FURUPD;
+        Decimal timestampInMS = (Decimal) System.currentTimeMillis();
+        TriggerBase.bypass('WorkOrder');
+        insert workOrderRecord;
+        TriggerBase.clearBypass('WorkOrder');
+        Test.startTest();
+            workOrderRecord.IntegrationStatus__c = SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_SYNCHED;
+            workOrderRecord.LastSynchDirection__c = SObjectRecordChangeDetectorDecorator.LAST_SYNCH_DIRECTION_SF_TO_EXTERNAL_ASYNC_CLAIMED;
+            workOrderRecord.LastMuleSoftIntStatusTSinMS__c = timestampInMS + 100;
+            update workOrderRecord;
+        Test.stopTest();
+        
+        workOrderRecord = UthWorkOrder.getAllWOsWithSAs()[0];
+
+        Assert.areEqual(SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_READY, workOrderRecord.IntegrationStatus__c, 'Integration status should be populated');
+        Assert.areEqual(timestampInMS + 100, workOrderRecord.LastMuleSoftIntStatusTSinMS__c, 'Integration MS  Timestamp should be populated');    
+        Assert.areNotEqual(timestampInMS , workOrderRecord.LastSalesforceIntStatusTSinMS__c, 'Integration Salesforce Timestamp should NOT be same as initial timestamp'); 
+        Assert.isNull(workOrderRecord.LastSynchDirection__c, 'Last Synch Direction should be null');   
+
+    }
+
+    @isTest
+    static void testWOUpdateFromOrchardOldStatusInProgress(){
+        WorkOrder workOrderRecord = UthWorkOrder.build('12345',  UthPricebook.getCustomPricebook()[0].Id, System.today(), null);
+        workOrderRecord.IntegrationStatus__c = SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS;
+        Decimal timestampInMS = (Decimal) System.currentTimeMillis();
+        TriggerBase.bypass('WorkOrder');
+        insert workOrderRecord;
+        TriggerBase.clearBypass('WorkOrder');
+        Test.startTest();
+            workOrderRecord.IntegrationStatus__c = SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_SYNCHED;
+            workOrderRecord.LastSynchDirection__c = SObjectRecordChangeDetectorDecorator.LAST_SYNCH_DIRECTION_SF_TO_EXTERNAL_ASYNC_CLAIMED;
+            workOrderRecord.LastMuleSoftIntStatusTSinMS__c = timestampInMS + 100;
+            update workOrderRecord;
+        Test.stopTest();
+        
+        workOrderRecord = UthWorkOrder.getAllWOsWithSAs()[0];
+
+        Assert.areEqual(SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_SYNCHED, workOrderRecord.IntegrationStatus__c, 'Integration status should be populated');
+        Assert.areEqual(timestampInMS + 100, workOrderRecord.LastMuleSoftIntStatusTSinMS__c, 'Integration MS  Timestamp should be populated');    
+        Assert.areNotEqual(timestampInMS , workOrderRecord.LastSalesforceIntStatusTSinMS__c, 'Integration Salesforce Timestamp should NOT be same as initial timestamp'); 
+        Assert.isNull(workOrderRecord.LastSynchDirection__c, 'Last Synch Direction should be null');   
+
+    }
+
+    @isTest
+    static void testStatusInProgressToFurtherUpdates(){
+        WorkOrder workOrderRecord = UthWorkOrder.build('12345',  UthPricebook.getCustomPricebook()[0].Id, System.today(), null);
+        workOrderRecord.IntegrationStatus__c = SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS;
+        Decimal timestampInMS = (Decimal) System.currentTimeMillis();
+        TriggerBase.bypass('WorkOrder');
+        insert workOrderRecord;
+        TriggerBase.clearBypass('WorkOrder');
+        Test.startTest();
+            workOrderRecord.Status = WorkOrderDecorator.STATUS_CANCELED;
+            workOrderRecord.LastMuleSoftIntStatusTSinMS__c = timestampInMS + 100;
+            update workOrderRecord;
+        Test.stopTest();
+        
+        workOrderRecord = UthWorkOrder.getAllWOsWithSAs()[0];
+
+        Assert.areEqual(SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS_FURUPD, workOrderRecord.IntegrationStatus__c, 'Integration status should be populated');
+        Assert.areEqual(timestampInMS + 100, workOrderRecord.LastMuleSoftIntStatusTSinMS__c, 'Integration MS  Timestamp should be populated');    
+        Assert.areNotEqual(timestampInMS , workOrderRecord.LastSalesforceIntStatusTSinMS__c, 'Integration Salesforce Timestamp should NOT be same as initial timestamp'); 
+        Assert.isNull(workOrderRecord.LastSynchDirection__c, 'Last Synch Direction should be null');   
+
+    }
+
+    @isTest
+    static void testStatusInProgFurUpdRetained(){
+        WorkOrder workOrderRecord = UthWorkOrder.build('12345',  UthPricebook.getCustomPricebook()[0].Id, System.today(), null);
+        workOrderRecord.IntegrationStatus__c = SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS_FURUPD;
+        Decimal timestampInMS = (Decimal) System.currentTimeMillis();
+        TriggerBase.bypass('WorkOrder');
+        insert workOrderRecord;
+        TriggerBase.clearBypass('WorkOrder');
+        Test.startTest();
+            workOrderRecord.Status = WorkOrderDecorator.STATUS_CANCELED;
+            workOrderRecord.LastMuleSoftIntStatusTSinMS__c = timestampInMS + 100;
+            update workOrderRecord;
+        Test.stopTest();
+        
+        workOrderRecord = UthWorkOrder.getAllWOsWithSAs()[0];
+
+        Assert.areEqual(SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS_FURUPD, workOrderRecord.IntegrationStatus__c, 'Integration status should be populated');
+        Assert.areEqual(timestampInMS + 100, workOrderRecord.LastMuleSoftIntStatusTSinMS__c, 'Integration MS  Timestamp should be populated');    
+        Assert.areNotEqual(timestampInMS , workOrderRecord.LastSalesforceIntStatusTSinMS__c, 'Integration Salesforce Timestamp should NOT be same as initial timestamp'); 
+        Assert.isNull(workOrderRecord.LastSynchDirection__c, 'Last Synch Direction should be null');   
+
+    }
+
+    @isTest
     static void testWOUpdateFromSalesforceSFTSGreaterthenMSTS(){
         WorkOrder workOrderRecord = UthWorkOrder.build('12345',  UthPricebook.getCustomPricebook()[0].Id, System.today(), null);
         Decimal timestampInMS = (Decimal) System.currentTimeMillis();
@@ -201,5 +295,108 @@ public with sharing class TA_WorkOrder_BU_SynchIntegratnFieldsTest {
         Assert.areEqual(workOrderRecord.Status, WorkOrderDecorator.STATUS_COMPLETED);   
 
 
+    }
+
+    @isTest
+    static void testWOJobStatusUpdateNotSynchronized(){
+        WorkOrder workOrderRecord = UthWorkOrder.build('12345',  UthPricebook.getCustomPricebook()[0].Id, System.today(), null);
+        Decimal timestampInMS = (Decimal) System.currentTimeMillis();
+        TriggerBase.bypass('WorkOrder');
+            workOrderRecord.OrchardJobNumber__c = null;
+            insert workOrderRecord;
+        TriggerBase.clearBypass('WorkOrder');
+        Test.startTest();
+            workOrderRecord.JobIssueStatus__c = WorkOrderDecorator.JOB_STATUS_ISSUED;
+            update workOrderRecord;
+        Test.stopTest();
+        workOrderRecord = UthWorkOrder.getAllWOsWithSAs()[0];
+        Assert.areEqual(SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_READY, workOrderRecord.IntegrationStatus__c, 'Integration status should be populated');
+        Assert.isNotNull(workOrderRecord.LastSalesforceIntStatusTSinMS__c, 'Integration Salesforce Timestamp should be populated');    
+        Assert.isNull(workOrderRecord.LastSynchDirection__c, 'Last Synch Direction should be null');   
+    }
+
+    @isTest
+    static void testWOJobStatusUpdateSynchronized(){
+        WorkOrder workOrderRecord = UthWorkOrder.build('12345',  UthPricebook.getCustomPricebook()[0].Id, System.today(), null);
+        workOrderRecord.IntegrationStatus__c = SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_SYNCHED ;      
+        Decimal timestampInMS = (Decimal) System.currentTimeMillis();
+        TriggerBase.bypass('WorkOrder');
+            insert workOrderRecord;
+        TriggerBase.clearBypass('WorkOrder');
+        Test.startTest();
+            workOrderRecord.JobIssueStatus__c = WorkOrderDecorator.JOB_STATUS_ISSUED;
+            update workOrderRecord;
+        Test.stopTest();
+        workOrderRecord = UthWorkOrder.getAllWOsWithSAs()[0];
+        Assert.areNotEqual(SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_READY, workOrderRecord.IntegrationStatus__c, 'Integration status should be populated');
+        Assert.isNull(workOrderRecord.LastSalesforceIntStatusTSinMS__c, 'Integration Salesforce Timestamp should be populated');    
+        Assert.isNull(workOrderRecord.LastSynchDirection__c, 'Last Synch Direction should be null');   
+    }
+
+    @isTest
+    static void testClaimedSynchOfWOCompletedBeforeClaimResetsToReady(){
+        WorkOrder workOrderRecord = UthWorkOrder.create(null,  UthPricebook.getCustomPricebook()[0].Id, System.today(), WorkOrderDecorator.STATUS_NEW);
+        Test.startTest();
+            UthWorkOrder.issueWorkOrder(workOrderRecord.Id);
+            UthWorkOrder.updateWOStatus(workOrderRecord.Id, WorkOrderDecorator.STATUS_COMPLETED);
+            Assert.areEqual(SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_READY, UthWorkOrder.getWorkOrder(workOrderRecord.Id).IntegrationStatus__c, 'Completed WO should wait to be picked up');
+
+            UthWorkOrder.claimWorkOrder(workOrderRecord.Id);
+            Assert.areEqual(SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS, UthWorkOrder.getWorkOrder(workOrderRecord.Id).IntegrationStatus__c, 'WO should be claimed by MuleSoft');
+
+            Decimal sfTimestampBeforeJobSaved = UthWorkOrder.getWorkOrder(workOrderRecord.Id).LastSalesforceIntStatusTSinMS__c;
+            UthWorkOrder.synchSuccessfullyWithOrcahrd(workOrderRecord.Id, 'ORCH001');
+        Test.stopTest();
+        workOrderRecord = UthWorkOrder.getWorkOrder(workOrderRecord.Id);
+        Assert.areEqual(SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_READY, workOrderRecord.IntegrationStatus__c, 'Integration status should be reset to Ready to synch the completion');
+        Assert.areNotEqual(sfTimestampBeforeJobSaved, workOrderRecord.LastSalesforceIntStatusTSinMS__c, 'Integration Salesforce Timestamp should be refreshed');
+        Assert.areEqual('ORCH001', workOrderRecord.OrchardJobNumber__c, 'Orchard Job Number should be saved');
+        Assert.areEqual(WorkOrderDecorator.STATUS_COMPLETED, workOrderRecord.Status, 'Work Order should stay Completed');
+        Assert.isNull(workOrderRecord.LastSynchDirection__c, 'Last Synch Direction should be null');
+    }
+
+    @isTest
+    static void testClaimedSynchOfWOCompletedWhileClaimedResetsToReady(){
+        WorkOrder workOrderRecord = UthWorkOrder.create(null,  UthPricebook.getCustomPricebook()[0].Id, System.today(), WorkOrderDecorator.STATUS_NEW);
+        Test.startTest();
+            UthWorkOrder.issueWorkOrder(workOrderRecord.Id);
+            UthWorkOrder.claimWorkOrder(workOrderRecord.Id);
+            UthWorkOrder.updateWOStatus(workOrderRecord.Id, WorkOrderDecorator.STATUS_COMPLETED);
+            Assert.areEqual(SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS_FURUPD, UthWorkOrder.getWorkOrder(workOrderRecord.Id).IntegrationStatus__c, 'Completion whilst claimed should be flagged as further update');
+
+            UthWorkOrder.synchSuccessfullyWithOrcahrd(workOrderRecord.Id, 'ORCH002');
+        Test.stopTest();
+        workOrderRecord = UthWorkOrder.getWorkOrder(workOrderRecord.Id);
+        Assert.areEqual(SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_READY, workOrderRecord.IntegrationStatus__c, 'Integration status should be reset to Ready to synch the completion');
+        Assert.areEqual(WorkOrderDecorator.STATUS_COMPLETED, workOrderRecord.Status, 'Work Order should stay Completed');
+        Assert.isNull(workOrderRecord.LastSynchDirection__c, 'Last Synch Direction should be null');
+    }
+
+    @isTest
+    static void testClaimedSynchOfOpenWOStaysSynched(){
+        WorkOrder workOrderRecord = UthWorkOrder.create(null,  UthPricebook.getCustomPricebook()[0].Id, System.today(), WorkOrderDecorator.STATUS_NEW);
+        Test.startTest();
+            UthWorkOrder.issueWorkOrder(workOrderRecord.Id);
+            UthWorkOrder.claimWorkOrder(workOrderRecord.Id);
+            UthWorkOrder.synchSuccessfullyWithOrcahrd(workOrderRecord.Id, 'ORCH003');
+        Test.stopTest();
+        workOrderRecord = UthWorkOrder.getWorkOrder(workOrderRecord.Id);
+        Assert.areEqual(SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_SYNCHED, workOrderRecord.IntegrationStatus__c, 'Open Work Order should stay Synched');
+        Assert.isNull(workOrderRecord.LastSynchDirection__c, 'Last Synch Direction should be null');
+    }
+
+    @isTest
+    static void testClaimedSynchOfCompletedWOWithExistingOrchardJobStaysSynched(){
+        WorkOrder workOrderRecord = UthWorkOrder.build('ORCH004',  UthPricebook.getCustomPricebook()[0].Id, System.today(), WorkOrderDecorator.STATUS_COMPLETED);
+        workOrderRecord.IntegrationStatus__c = SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS;
+        TriggerBase.bypass('WorkOrder');
+            insert workOrderRecord;
+        TriggerBase.clearBypass('WorkOrder');
+        Test.startTest();
+            UthWorkOrder.synchSuccessfullyWithOrcahrd(workOrderRecord.Id, 'ORCH004');
+        Test.stopTest();
+        workOrderRecord = UthWorkOrder.getWorkOrder(workOrderRecord.Id);
+        Assert.areEqual(SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_SYNCHED, workOrderRecord.IntegrationStatus__c, 'Completion already synched to existing Orchard Job should stay Synched');
+        Assert.isNull(workOrderRecord.LastSynchDirection__c, 'Last Synch Direction should be null');
     }
 }

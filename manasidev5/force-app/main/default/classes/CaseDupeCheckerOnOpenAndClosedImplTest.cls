@@ -113,4 +113,61 @@ public with sharing class CaseDupeCheckerOnOpenAndClosedImplTest {
             Assert.areEqual(1, result.size(), 'Result size should be 1');
             Assert.areEqual(3, result.get(caseRecordForTest?.Id).size(), 'Duplicate case result list size should be 3');
     	}
+
+        @isTest
+        static void testGeneralEnquiryDuplicateCases() {
+            Account account = UthAccount.build();
+            insert account;
+
+            Contact contactOne = UthContact.build(account.Id);
+            Contact contactTwo = UthContact.build(account.Id);
+            insert new List<Contact>{ contactOne, contactTwo };
+
+            Case asbestosCaseOne = UthCase.buildGeneralEnquiryCaseByCaseType(contactOne.Id,CaseDecorator.CASE_TYPE_ASBESTOS_AND_LEGIONELLA);
+            Case asbestosCaseTwo = UthCase.buildGeneralEnquiryCaseByCaseType(contactOne.Id,CaseDecorator.CASE_TYPE_ASBESTOS_AND_LEGIONELLA);
+
+            Case recentlyClosedCase = UthCase.buildGeneralEnquiryCaseByCaseType(contactOne.Id,CaseDecorator.CASE_TYPE_ASBESTOS_AND_LEGIONELLA);
+            recentlyClosedCase.Status = CaseDecorator.STATUS_STAGE_CLOSED;
+
+            Case buildingServicesCase = UthCase.buildGeneralEnquiryCaseByCaseType(contactOne.Id,CaseDecorator.CASE_TYPE_BUILDING_SERVICES_ELECTRICAL);
+
+            Case otherContactCase = UthCase.buildGeneralEnquiryCaseByCaseType(contactTwo.Id,CaseDecorator.CASE_TYPE_ASBESTOS_AND_LEGIONELLA);
+
+            insert new List<Case>{
+                asbestosCaseOne,
+                asbestosCaseTwo,
+                recentlyClosedCase,
+                buildingServicesCase,
+                otherContactCase
+            };
+
+            Case candidateCase = UthCase.buildGeneralEnquiryCaseByCaseType(contactOne.Id,CaseDecorator.CASE_TYPE_ASBESTOS_AND_LEGIONELLA);
+
+            insert candidateCase;
+
+            Test.startTest();
+
+            Map<Id, List<Case>> duplicateCases =
+                new CaseDupeCheckerBasedOnOpenAndClosedImpl().getDuplicate(
+                    new List<Case>{ candidateCase },
+                    CaseDecorator.RECORD_TYPE_ID_GENERAL_ENQUIRY,
+                    CaseDecorator.CASE_TYPE_ASBESTOS_AND_LEGIONELLA
+                );
+
+            Test.stopTest();
+
+            List<Case> duplicates = duplicateCases.get(candidateCase.Id);
+            
+            Assert.areEqual(3,duplicates.size(),'The duplicate list should include two matching open cases and one recently closed case.');            
+            Set<Id> duplicateCaseIds = new Map<Id, Case>(duplicates).keySet();
+            Assert.isTrue(duplicateCaseIds.contains(asbestosCaseOne.Id),'First matching open case should be returned.');
+            Assert.isTrue(duplicateCaseIds.contains(asbestosCaseTwo.Id),'Second matching open case should be returned.');
+            Assert.isTrue(duplicateCaseIds.contains(recentlyClosedCase.Id),'Recently closed matching case should be returned as a duplicate.');
+            Assert.isFalse(duplicateCaseIds.contains(buildingServicesCase.Id),'A case with a different Case Type should not be returned.');
+            Assert.isFalse(duplicateCaseIds.contains(otherContactCase.Id),'A case belonging to another Contact should not be returned.');
+            Assert.isFalse(duplicateCaseIds.contains(candidateCase.Id),'The candidate case itself should not be returned as a duplicate.');
+            Case returnedClosedCase = new Map<Id, Case>(duplicates).get(recentlyClosedCase.Id);
+            Assert.areEqual(CaseDecorator.STATUS_STAGE_CLOSED,returnedClosedCase.Status,'The duplicate list should contain the recently closed case.');            
+
+        }
 }

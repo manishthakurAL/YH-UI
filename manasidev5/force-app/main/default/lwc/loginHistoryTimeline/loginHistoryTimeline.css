@@ -1,0 +1,168 @@
+:host {
+    display: block;
+    width: 100%;
+}
+
+.history-title-container {
+    box-sizing: border-box;
+    display: flex;
+    width: 100%;
+    padding: 1.25rem 0 1rem;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid #d8dde6;
+}
+
+.history-title-content {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.history-title {
+    margin: 0;
+    color: #181818;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.history-title-description {
+    margin: 0.25rem 0 0;
+    color: #5c5c5c;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+
+.history-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 1.75rem;
+}
+
+.history-refresh-button {
+    flex: 0 0 auto;
+    margin-top: 0.1rem;
+}
+
+.history-group {
+    width: 100%;
+    margin-top: 1rem;
+}
+
+.history-group-heading {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    margin: 0;
+    padding: 0 0 0.75rem;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 0.5rem;
+
+    color: inherit;
+    text-align: left;
+
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #d8dde6;
+}
+
+.group-title {
+    flex: 0 0 auto;
+    margin: 0;
+    color: #181818;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.group-subtitle {
+    flex: 0 0 auto;
+    margin: 0;
+    color: #747474;
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.3;
+}
+
+.history-group-body {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding-top: 1rem;
+    gap: 1rem;
+}
+
+.history-group-body c-login-history-event {
+    display: block;
+    width: 100%;
+}
+
+/* Loading */
+.loading-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 8rem;
+    width: 100%;
+}
+
+/* Error */
+.error-message {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 1rem;
+    border: 1px solid #ea001e;
+    border-radius: 0.5rem;
+    background: #fef1ee;
+    color: #ba0517;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+/* Empty */
+.empty-message {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 1rem;
+    border: 1px solid #dddbda;
+    border-radius: 0.5rem;
+    background: #ffffff;
+    color: #5c5c5c;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-align: center;
+}
+
+@media only screen and (max-width: 48rem) {
+    .history-container {
+        gap: 1.25rem;
+    }
+
+    .history-group-heading {
+        gap: 0.75rem;
+        padding-bottom: 0.5rem;
+    }
+
+    .group-title {
+        font-size: 0.95rem;
+    }
+
+    .group-subtitle {
+        font-size: 0.72rem;
+    }
+
+    .history-group-body {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        padding-top: 1rem;
+        gap: 1rem;
+    }
+}

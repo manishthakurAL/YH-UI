@@ -7,7 +7,7 @@ public with sharing class SObjectRecordChangeDetectorManager {
             if(this.sOobjectApiName == null){
                 this.sOobjectApiName = String.valueOf(newList.getSObjectType());
             }
-            return this.sOobjectApiName;
+            return this.sOobjectApiName.removeEnd('__c');
         }
         set;
     }

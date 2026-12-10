@@ -139,11 +139,14 @@ public inherited sharing class WorkPlanCloneService{
                         if(linkWpAndSa){
                             wpRec.ServiceAppointment__c = this.firstSaIdByWoIdMap.get(wpRec.ParentRecordId);
                             wpRec.IsServiceAppointmentLinked__c = true;
-                            wpRec.Name = wpRec.Name + ServiceAppointmentDecorator.SPACE + ServiceAppointmentDecorator.KEYWORD_FOR + ServiceAppointmentDecorator.SPACE + this.saMap.get(wpRec.ServiceAppointment__c).AppointmentNumber;
+                            wpRec.Name = wpRec.Name + ServiceAppointmentDecorator.SPACE + ServiceAppointmentDecorator.HYPHEN + ServiceAppointmentDecorator.SPACE + this.saMap.get(wpRec.ServiceAppointment__c).AppointmentNumber;
                             if(this.arBySaIdMap.containskey(wpRec.ServiceAppointment__c)){
                                 wpRec.Name = wpRec.Name + ServiceAppointmentDecorator.SPACE + ServiceAppointmentDecorator.HYPHEN + ServiceAppointmentDecorator.SPACE + this.arBySaIdMap.get(wpRec.ServiceAppointment__c).ServiceResource.Name;
                                 wpRec.AssignedResourceId__c = this.arBySaIdMap.get(wpRec.ServiceAppointment__c).ServiceResource.RelatedRecordId;
                             }
+                            wpRec.Name = wpRec.Name + ServiceAppointmentDecorator.SPACE + ServiceAppointmentDecorator.HYPHEN + ServiceAppointmentDecorator.SPACE +this.saMap.get(wpRec.ServiceAppointment__c).SchedStartTime.format('dd/MM/yy');
+                            wpRec.Name = wpRec.Name + ServiceAppointmentDecorator.HYPHEN + this.saMap.get(wpRec.ServiceAppointment__c).PeriodDescriptionCalculated__c;
+                            wpRec.Name = wpRec.Name + ServiceAppointmentDecorator.SPACE + ServiceAppointmentDecorator.COLON + ServiceAppointmentDecorator.SPACE +this.saMap.get(wpRec.ServiceAppointment__c).StatusCategory;
                             this.workPlanToUpdate.put(wpRec.Id, wpRec);
                         }
 
@@ -178,8 +181,11 @@ public inherited sharing class WorkPlanCloneService{
                                 if(wpt != null){
                                     WorkPlan wpRec = new WorkPlan();
                                     wpRec.ParentRecordId = woId;
-                                    wpRec.Name = wpt.Name + ServiceAppointmentDecorator.SPACE + ServiceAppointmentDecorator.KEYWORD_FOR + ServiceAppointmentDecorator.SPACE + this.saMap.get(saId).AppointmentNumber;
+                                    wpRec.Name = wpt.Name + ServiceAppointmentDecorator.SPACE + ServiceAppointmentDecorator.HYPHEN + ServiceAppointmentDecorator.SPACE + this.saMap.get(saId).AppointmentNumber;
                                     wpRec.Name = wpRec.Name + ServiceAppointmentDecorator.SPACE + ServiceAppointmentDecorator.HYPHEN + ServiceAppointmentDecorator.SPACE +this.arBySaIdMap.get(saId).ServiceResource.Name;
+                                    wpRec.Name = wpRec.Name + ServiceAppointmentDecorator.SPACE + ServiceAppointmentDecorator.HYPHEN + ServiceAppointmentDecorator.SPACE +this.saMap.get(saId).SchedStartTime.format('dd/MM/yy');
+                                    wpRec.Name = wpRec.Name + ServiceAppointmentDecorator.HYPHEN + this.saMap.get(saId).PeriodDescriptionCalculated__c;
+                                    wpRec.Name = wpRec.Name + ServiceAppointmentDecorator.SPACE + ServiceAppointmentDecorator.COLON + ServiceAppointmentDecorator.SPACE +this.saMap.get(saId).StatusCategory;
                                     wpRec.ExecutionOrder = wpt.RelativeExecutionOrder;
                                     wpRec.ServiceAppointment__c = saId;
                             		wpRec.IsServiceAppointmentLinked__c = true;

@@ -2,7 +2,6 @@ import { LightningElement, api, track, wire } from 'lwc';
 import { CurrentPageReference } from 'lightning/navigation';
 import { NavigationMixin } from 'lightning/navigation';
 import getStatements from '@salesforce/apex/RentStatementController.getStatements';
-import understandingRentStamentKAURL from "@salesforce/label/c.UnderstandingRentStatementKAURLName";
 
 
 export default class RentStatementsList extends NavigationMixin(LightningElement) {
@@ -21,7 +20,6 @@ export default class RentStatementsList extends NavigationMixin(LightningElement
     @track customEndDate;
     @track oneYearFromStartDate;
     @track showCustomRange = false;
-    understandingRentStatementURL ='/s/article/'+understandingRentStamentKAURL;
 
     isLogoLoaded = false;
     
@@ -260,7 +258,6 @@ export default class RentStatementsList extends NavigationMixin(LightningElement
         }
         return 'Charge';
     }
-
 
     get rentType() {
         return this.currentPageReference.state.c__rentType;

@@ -19,7 +19,7 @@ public class EmailOtpSender implements IOtpSender{
             body += '<br/><br/>';
             body += 'Keep your Account safe - YH will never call, text or email you to ask for this code. Never share it with anyone.';
             body +='<br/><br/>';
-
+            body += '<br/>' + Label.EmailFooterPart1 + Label.EmailFooterPart2;    
             Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
             mail.setTargetObjectId(UserInfo.getUserId());
             mail.setOrgWideEmailAddressId(this.orgwideEmailAddressId);

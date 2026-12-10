@@ -6,6 +6,9 @@
         <title>Yorkshire Housing Self Registration Form</title>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <apex:includeScript value="{!URLFOR($Resource.jquery_lib, 'jquery-3.7.1.min.js')}"/> 
+        <apex:includeScript value="{!URLFOR($Resource.jquery_lib, 'jquery-ui.min.js')}"/>
+        <apex:stylesheet value="{!URLFOR($Resource.jquery_lib, 'jquery-ui.css')}"/>
         <style type="text/css">
             .custom-background {
                 background-image: url("{!$Resource.yhBackground}"); 
@@ -278,6 +281,15 @@
                 text-align: left !important;
             }
 
+            .clickable-calendar {
+                cursor: pointer;
+                pointer-events: auto !important;
+            }
+
+            #ui-datepicker-div {
+                z-index: 99999 !important;
+            }
+
         </style>
     </head>
     <body class="slds-scope">
@@ -292,14 +304,19 @@
                 </span>
             </div>
             <apex:form id="theForm" html-novalidate="novalidate">
+
+                <apex:actionStatus id="registerStatus"
+                onstop="initializeDatePicker();" />
+
                 <div class="custom-error-container">
                     <apex:pageMessages id="error" escape="false" />
                 </div>
 
                 <apex:actionFunction name="callRegisterMethod" 
                 action="{!registerUser}" 
-                reRender="theForm" />
-
+               reRender="theForm"
+               status="registerStatus"/>
+ 
                 <apex:outputPanel rendered="{!NOT(isUserCreationSuccessful)}" layout="none">
 
                 <div class="custom-input-container required-dot" id="cont-firstName">
@@ -348,19 +365,26 @@
                 </div>
 
                 <div class="custom-input-container required-dot" id="cont-dateOfBirth">
-                    <apex:outputPanel layout="inline" styleClass="input-icon calendar"></apex:outputPanel>
-                    <apex:input id="dateOfBirth" 
-                    type="date" 
-                    value="{!dateOfBirth}" 
-                    required="true"
-                    styleClass="slds-input custom-input" 
-                    html-role="textbox"                    
-                    onblur="isValid('dateOfBirth');" 
-                    html-aria-label="date of birth"
-                    html-aria-required="true"
-                    html-aria-describedby="err-dateOfBirth"
-                    />
-                    <div class="error-text" id="err-dateOfBirth">Date of Birth is required</div>                   
+
+                    <apex:outputPanel layout="inline"
+                        styleClass="input-icon calendar clickable-calendar"
+                        onclick="openDobPicker();">
+                    </apex:outputPanel>
+
+                    <apex:inputText id="dateOfBirth"
+                        value="{!dateOfBirthText}"
+                        styleClass="slds-input custom-input"
+                        html-placeholder="DD/MM/YYYY"
+                        onblur="isValid('dateOfBirth');"
+                        html-aria-label="date of birth"
+                        html-aria-required="true"
+                        html-aria-describedby="err-dateOfBirth"
+                        html-autocomplete="off"/>
+                        
+                    <div class="error-text" id="err-dateOfBirth">
+                        Date of Birth is required
+                    </div>
+
                 </div>
 
                 <div class="custom-input-container required-dot" id="cont-postCode">
@@ -405,77 +429,183 @@
         </div>
     </div>
     <script>
-        function onRegisterUser(event) {
-            event.preventDefault();
-            let formIsValid = true;
-            const fields = ['firstName', 'lastName', 'email', 'dateOfBirth', 'postCode'];
-            fields.forEach(fId => {
-                if (!isValid(fId)) {
-                    formIsValid = formIsValid && false;
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const postCodeRegex = /^[A-Za-z0-9\s\-]{3,10}$/;
+        const dobRegex = /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[0-2])\/\d{4}$/;
+
+        function initializeDatePicker() {
+            const $dob = $("input[id$='dateOfBirth']");
+            if (!$dob.length) {
+                return;
+            }
+
+            if ($dob.hasClass("hasDatepicker")) {
+                $dob.datepicker("destroy");
+            }
+            $dob.attr("placeholder", "DD/MM/YYYY");
+            $dob.datepicker({
+                dateFormat: "dd/mm/yy",
+                changeMonth: true,
+                changeYear: true,
+                yearRange: "-120:+0",
+                maxDate: 0,
+                onSelect: function () {
+                    isValid('dateOfBirth');
                 }
             });
+            $dob.off("input").on("input", function () {
+                let v = this.value.replace(/\D/g, '');
+                if (v.length > 2) {
+                    v = v.slice(0, 2) + '/' + v.slice(2);
+                }
+                if (v.length > 5) {
+                    v = v.slice(0, 5) + '/' + v.slice(5, 9);
+                }
+                this.value = v;
+            });
+        }
+        $(document).ready(function () {
+            initializeDatePicker();
+        });
 
+        function onRegisterUser(event) { 
+            event.preventDefault();
+            let formIsValid = true;
+            const fields = [
+                'firstName',
+                'lastName',
+                'email',
+                'dateOfBirth',
+                'postCode'
+            ];
+
+            fields.forEach(function (fId) {
+                formIsValid = isValid(fId) && formIsValid;
+            });
             if (formIsValid) {
-                callRegisterMethod(); 
+                callRegisterMethod();
             }
             return formIsValid;
         }
 
-        function isValid(fId) {
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            const postCodeRegex = /^[A-Za-z0-9\s\-]{3,10}$/; 
-            let inputElem = document.querySelector(`[id$=':${fId}']`);
-            let container = document.getElementById(`cont-${fId}`);
-            let errorMsg = document.getElementById(`err-${fId}`);
-
-            let val = inputElem ? inputElem.value.trim() : "";
-            let fieldValid = true;
-            let message = "";
-
-            if (val === "") {
-                fieldValid = false;
-                message = fId.charAt(0).toUpperCase() + fId.slice(1) + " is required";
-            } 
-            else {
-                if (fId === 'email' && !emailRegex.test(val)) {
-                    fieldValid = false;
-                    message =  "{!$Label.EmailInvalidFormat}";
-                } else if (fId === 'postCode' && !postCodeRegex.test(val)) {
-                    fieldValid = false;
-                    message = "{!$Label.PostCodeInvalidFormat}";
-                } else if (fId === 'dateOfBirth') {
-                    let selectedDate = new Date(val);
-                    let today = new Date();
-                    today.setHours(0, 0, 0, 0); 
-                    if (selectedDate >= today) {
-                        fieldValid = false;
-                        message = "{!$Label.DOBMustBePastDate}";
-                    }
-                }
+        function isValid(fId) { 
+            if (isDatePickerVisible()) {
+                deferDobValidation();
+                return;
             }
+            const elements = getFieldElements(fId);
+            if (!elements.inputElem) {
+                return false;
+            }
+            const validation = validateField(fId,elements.inputElem.value.trim());
+            updateFieldUI(elements, validation);
+            return validation.valid;
+        }
 
-            if (!fieldValid) {
+        function isDatePickerVisible() { 
+            return $('#ui-datepicker-div').is(':visible');
+        }
+
+        function deferDobValidation() { 
+            setTimeout(function () {
+                isValid('dateOfBirth');
+            }, 100);
+        }
+
+        function getFieldElements(fId) { 
+            return {
+                inputElem: document.querySelector(`[id$=':${fId}']`),
+                container: document.getElementById(`cont-${fId}`),
+                errorMsg: document.getElementById(`err-${fId}`)
+            };
+        }
+
+        function validateField(fId, val) { 
+            if (!val) {
+                return { valid: false, message: `${fId.charAt(0).toUpperCase()}${fId.slice(1)} is required`};
+            } 
+            switch (fId) {
+                case 'email':
+                    return validateEmail(val);
+                case 'postCode':
+                    return validatePostCode(val);
+                case 'dateOfBirth':
+                    return validateDateOfBirth(val);
+                default:
+                    return { valid: true, message: '' };
+            }
+        }
+
+        function validateEmail(val) {
+            if (!emailRegex.test(val)) {
+                return {valid: false, message: "{!$Label.EmailInvalidFormat}"};
+            }
+            return { valid: true, message: '' };
+        }
+
+        function validatePostCode(val) {
+            if (!postCodeRegex.test(val)) {
+                return { valid: false, message: "{!$Label.PostCodeInvalidFormat}" };
+            }
+            return { valid: true, message: '' };
+        }
+
+        function validateDateOfBirth(val) {
+            if (!dobRegex.test(val)) {
+                return { valid: false, message: "{!$Label.DateInvalidFormat}" };
+            }
+            const [d, m, y] = val.split('/');
+            const day = parseInt(d, 10);
+            const month = parseInt(m, 10);
+            const year = parseInt(y, 10);
+            const selectedDate = new Date(year, month - 1, day);
+            // Real date validation + year > 1900
+            const isRealDate = selectedDate.getFullYear() > 1900 &&
+                               selectedDate.getFullYear() === year &&
+                               selectedDate.getMonth() === (month - 1) &&
+                               selectedDate.getDate() === day;
+
+            if (!isRealDate) {
+                return { valid: false, message: "Invalid date OR Year should be more than 1901" };
+            }
+            // Future/today validation
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            if (selectedDate >= today) {
+                return { valid: false, message: "{!$Label.DOBMustBePastDate}" };
+            }
+            return { valid: true, message: '' };
+        }
+
+        function updateFieldUI(elements, validation) { 
+            const { inputElem, container, errorMsg } = elements; 
+            if (!validation.valid) {
                 inputElem.classList.add('input-error-state');
-                if(container) container.classList.add('has-error');
-
+                if (container) {
+                    container.classList.add('has-error');
+                }
                 inputElem.setAttribute('aria-invalid', 'true');
-
-                if(errorMsg) {
-                    errorMsg.innerText = message;
+                if (errorMsg) {
+                    errorMsg.innerText = validation.message;
                     errorMsg.style.display = 'block';
                 }
             } else {
                 inputElem.classList.remove('input-error-state');
-                if(container) container.classList.remove('has-error');
-
+                if (container) {
+                    container.classList.remove('has-error');
+                }
                 inputElem.removeAttribute('aria-invalid');
-
-                if(errorMsg) errorMsg.style.display = 'none';
+                if (errorMsg) {
+                    errorMsg.style.display = 'none';
+                }
             }
-            return fieldValid;
-            
         }
 
+        function openDobPicker() { 
+            $("input[id$='dateOfBirth']").datepicker("show");
+        }
     </script>
         <c:YH_Footer />
     </body>

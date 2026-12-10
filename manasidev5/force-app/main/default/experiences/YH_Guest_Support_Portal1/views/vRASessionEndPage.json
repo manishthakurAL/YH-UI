@@ -1,0 +1,48 @@
+{
+  "appPageId" : "d04aea56-4f43-43c1-9949-35f46786f71a",
+  "componentName" : "siteforce:sldsOneColLayout",
+  "dataProviders" : [ ],
+  "id" : "6f98c9b2-f54b-4be7-b8b9-5478442547fd",
+  "label" : "VRA Session End Page",
+  "regions" : [ {
+    "id" : "69601ef7-2520-4358-aefb-60d025571c22",
+    "regionName" : "header",
+    "type" : "region"
+  }, {
+    "components" : [ {
+      "componentAttributes" : {
+        "richTextValue" : "<p><br></p><p><br></p><p><span style=\"font-size: 16px; font-family: sans-serif;\">Thanks – we’ve got your images.</span></p><p><span style=\"font-size: 16px; font-family: sans-serif;\">Your footage has been received and added to your case. A member of our team will review it and be in touch with next steps.</span></p><p><span style=\"font-size: 16px; font-family: sans-serif;\">You can close this window now – there’s nothing more you need to do.</span></p>"
+      },
+      "componentName" : "forceCommunity:richTextInline",
+      "id" : "d2f15f61-bdd0-4f60-98bb-87149189a10c",
+      "renderPriority" : "NEUTRAL",
+      "renditionMap" : { },
+      "type" : "component"
+    } ],
+    "id" : "a559a31f-5648-4a49-9080-17811a7614a9",
+    "regionName" : "content",
+    "type" : "region"
+  }, {
+    "id" : "d7fa294a-bce1-4932-a4d3-20c65119f775",
+    "regionName" : "footer",
+    "type" : "region"
+  }, {
+    "components" : [ {
+      "componentAttributes" : {
+        "customHeadTags" : "",
+        "description" : "",
+        "title" : "VRA Session End Page"
+      },
+      "componentName" : "forceCommunity:seoAssistant",
+      "id" : "d9396497-a160-4b68-9436-acc6192c4724",
+      "renditionMap" : { },
+      "type" : "component"
+    } ],
+    "id" : "02123654-725b-4dd1-adb0-d1f9ed73a2ae",
+    "regionName" : "sfdcHiddenRegion",
+    "type" : "region"
+  } ],
+  "themeLayoutType" : "Inner",
+  "type" : "view",
+  "viewType" : "custom-vra-session-end-page"
+}

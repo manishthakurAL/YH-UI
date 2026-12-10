@@ -1,0 +1,38 @@
+<template>
+    <div class="sor-container">
+        <div class="search-container">
+            <lightning-input type="search" variant="label-hidden" label="Search SORs"
+                placeholder="Search SOR number or description" value={searchTerm}
+                onchange={handleSearchInput} onkeydown={handleSearchKeydown}>
+            </lightning-input>
+            <lightning-button label="Search" variant="brand" onclick={handleSearch}>
+            </lightning-button>
+        </div>
+        
+        <div class="button-container">
+            <lightning-button label="Add" variant={addButtonVariant} disabled={disableAdd} onclick={handleAdd} aria-label="Add selected SORs"></lightning-button>
+        </div>
+
+        <template if:true={showNoResults}>
+            <div class="slds-p-around_medium slds-text-align_center">
+                No SOR records found for '{searchTerm}'
+            </div>
+        </template>
+
+        <div class="table-container">
+            <template lwc:if={hasRows}>
+                <lightning-datatable
+                    key-field="workTypeId"
+                    data={rows}
+                    columns={columns}
+                    sorted-by={sortBy}
+                    sorted-direction={sortDirection}
+                    onsort={handleSort}
+                    enable-infinite-loading
+                    onloadmore={handleLoadMore}
+                    onrowselection={handleRowSelection} >
+                </lightning-datatable>
+            </template>
+        </div>
+    </div>
+</template>

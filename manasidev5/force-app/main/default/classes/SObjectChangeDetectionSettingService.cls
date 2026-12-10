@@ -32,10 +32,11 @@ public inherited sharing class SObjectChangeDetectionSettingService {
             if (sObjectChangeDetectionSettingByObjectName == null) {
                 sObjectChangeDetectionSettingByObjectName = new Map<String, SObjectChangeDetectionSetting__mdt>();
                 for(SObjectChangeDetectionSetting__mdt sObjectChangeDetectionSetting: [SELECT Id, 
-                            SObjectType__c, ChangeDetectorImplClass__c, SynchOnCreation__c, SynchOnUpdate__c
+                            SObjectType__c, ChangeDetectorImplClass__c, SynchOnCreation__c, SynchOnUpdate__c,
+                            SObjectType__r.DeveloperName
                         FROM  SObjectChangeDetectionSetting__mdt 
                         WHERE IsActive__c = TRUE]){
-                    sObjectChangeDetectionSettingByObjectName.put(sObjectChangeDetectionSetting.SObjectType__c, sObjectChangeDetectionSetting);
+                    sObjectChangeDetectionSettingByObjectName.put(sObjectChangeDetectionSetting.SObjectType__r.DeveloperName, sObjectChangeDetectionSetting);
                 }
             }
             return sObjectChangeDetectionSettingByObjectName;
@@ -49,10 +50,10 @@ public inherited sharing class SObjectChangeDetectionSettingService {
                 sObjectFieldChangeDetectionSettingsByObjectName = 
                             new Map<String, List<SObjectFieldChangeDetectionSetting__mdt>>();
                 for(SObjectFieldChangeDetectionSetting__mdt fieldChangedetectionsetting: [SELECT 
-                            SObjectChangeDetectionSetting__r.SObjectType__c, FieldAPIName__c, IsActive__c, Order__c
+                            SObjectChangeDetectionSetting__r.SObjectType__c, SObjectChangeDetectionSetting__r.SObjectType__r.DeveloperName, FieldAPIName__c, IsActive__c, Order__c
                         FROM SObjectFieldChangeDetectionSetting__mdt
                         WHERE IsActive__c = TRUE ORDER BY Order__c]){
-                    String sOjectTypeName = fieldChangedetectionsetting.SObjectChangeDetectionSetting__r.SObjectType__c;
+                    String sOjectTypeName = fieldChangedetectionsetting.SObjectChangeDetectionSetting__r.SObjectType__r.DeveloperName;
                     if(sObjectFieldChangeDetectionSettingsByObjectName.containsKey(sOjectTypeName)){
                         sObjectFieldChangeDetectionSettingsByObjectName.get(sOjectTypeName).add(fieldChangedetectionsetting);
                     } else{

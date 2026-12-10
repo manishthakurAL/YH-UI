@@ -12,11 +12,13 @@
         <targetConfig targets="lightning__RecordPage">
             <objects>
                 <object>WorkOrder</object>
+                <object>Case</object>
             </objects>
         </targetConfig>
         <targetConfig targets="lightning__RecordAction">
             <objects>
                 <object>WorkOrder</object>
+                <object>Case</object>
             </objects>
         </targetConfig>
     </targetConfigs>

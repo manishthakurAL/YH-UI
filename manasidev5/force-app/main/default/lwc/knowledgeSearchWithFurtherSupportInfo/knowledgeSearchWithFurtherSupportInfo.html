@@ -1,0 +1,50 @@
+<template>
+    <main class="dashboard">
+        <!-- Main column -->
+        <div class="main-column">
+            <!-- Help & Support -->
+            <c-help-and-support></c-help-and-support>
+       
+
+        <div class="not-found-heading">
+            {label.didntFindTryThese}
+        </div>
+
+        <div class="link-item" onclick={openWebsite}>
+            <lightning-icon
+                icon-name="utility:home"
+                size="small"
+                class="icon">
+            </lightning-icon>
+
+            <div class="link-text">
+                <div class="title">{label.visitYHWebsite}</div>
+            </div>
+        </div>
+
+        <div class="link-item" onclick={openPartners}>
+            <lightning-icon
+                icon-name="utility:people" 
+                size="small"
+                class="icon">
+            </lightning-icon>
+
+            <div class="link-text">
+                <div class="title">{label.keyPartnerAndSupportServices}</div>
+            </div>
+        </div>
+
+        <div class="contact-card">
+           
+            <div>
+                <div class="contact-title">
+                    {label.stillCantFindIt}
+                </div>
+                <div class="contact-number">
+                    {label.callourCEC} <a href="tel:{this.formattedPhone}" class="telephone-number">{label.cecPhoneNumber}</a>
+                </div>
+            </div>
+        </div>
+         </div>
+    </main>
+</template>

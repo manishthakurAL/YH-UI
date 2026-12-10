@@ -5,6 +5,41 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <apex:slds />
+    <script> 
+
+        window.dataLayer = window.dataLayer || []; 
+
+        function gtag(){dataLayer.push(arguments);} 
+
+        gtag('consent', 'default', { 
+
+            ad_storage: 'denied', 
+
+            analytics_storage: 'denied', 
+
+            ad_user_data: 'denied', 
+
+            ad_personalization: 'denied', 
+
+            functionality_storage: 'granted', 
+
+            security_storage: 'granted', 
+
+            wait_for_update: 500 
+
+        }); 
+
+        dataLayer.push({event: 'default_consent'}); 
+
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'}); 
+
+        var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:''; 
+
+        j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl; 
+
+        f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-KCDFBB'); 
+
+    </script> 
     <style type="text/css">
         .custom-background {
             background-image: url("{!$Resource.yhBackground}"); 
@@ -184,6 +219,38 @@
         .footer {
             width: 100%;
         }
+        .password-container {
+            position: relative;
+        }
+
+        .password-input {
+            width: 100%;
+            padding-right: 40px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;        
+            transform: translateY(-50%);           
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            z-index: 2;
+            background-color:#ffffff;
+            border: none;
+        }
+
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear {
+            display: none;
+        }
+
+        input[type="password"] {
+            appearance: none;
+            -webkit-appearance: none;
+        }
+        
     </style>
 </head>
 <body class="slds-scope">
@@ -203,7 +270,11 @@
                         
                         <div id="clientErrorBlock" class="error-container-box" style="display: none; margin-bottom: 16px;">
                             <div class="error-body-text">Please fill in all mandatory fields.</div>
-                        </div>                        
+                        </div>
+                        
+                        <div id="invalidEmailErrorBlock" class="error-container-box" style="display: none; margin-bottom: 16px;">
+                            <div class="error-body-text"><strong>Invalid email format</strong><br/>Please enter a valid email address (e.g. name@example.com)</div>
+                        </div>    
 
                         <div class="input-wrapper" id="emailWrapper">
                             <span class="slds-icon_container slds-icon-utility-user">
@@ -214,22 +285,30 @@
                             <apex:inputText value="{!emailAddress}" html-placeholder="Email address" id="emailField" />
                         </div>
 
-                        <div class="input-wrapper" id="passwordWrapper">
+                        <div class="input-wrapper password-container" id="passwordWrapper">
                             <span class="slds-icon_container slds-icon-utility-lock">
                                 <svg class="slds-icon slds-icon_x-small" aria-hidden="true">
                                     <use href="{!URLFOR($Asset.SLDS, 'assets/icons/utility-sprite/svg/symbols.svg#lock')}"></use>
                                 </svg>
                             </span>
-                            <apex:inputSecret value="{!password}" html-placeholder="Password" id="passwordField" />
+
+                            <apex:inputSecret value="{!password}" id="passwordField" html-placeholder="Password" styleClass="password-input" redisplay="true" html-aria-label="Password" />
+
+                            <button type="button" id="togglePasswordBtn" class="toggle-password" onclick="togglePassword();" aria-label="Show password">
+                                <svg id="eyeIcon" class="slds-icon slds-icon_x-small" aria-hidden="true">
+                                    <use id="eyeIconUse"
+                                        href="{!URLFOR($Asset.SLDS,'assets/icons/utility-sprite/svg/symbols.svg#hide')}">
+                                    </use>
+                                </svg>
+
+                            </button>
                         </div>
 
                         <button value="Log in" html-type="button" class="btn-login" onclick="validateLoginForm(event);" >Log in</button>
 
                         <apex:actionFunction name="callLoginMethod" 
                         action="{!doLogin}" 
-                        reRender="theForm" />
-
-                        
+                        reRender="errorBlock" />
                 
                         <div class="links">
                             <a href="{!$Site.BaseUrl}/s/login/ForgotPassword">Forgot your password?</a>
@@ -238,13 +317,15 @@
                             </apex:outputPanel>
                         </div>
 
-                        <apex:outputPanel id="errorBlock" rendered="{!OR(isError, isLocked)}">
+                        <apex:outputPanel id="errorBlock" >
+                        <apex:outputPanel rendered="{!OR(isError, isLocked)}">
                             <div class="error-container-box slds-m-top_medium">
                                 <div class="error-header-title">We couldn't log you in.</div>
                                 <div class="error-body-text">
                                     <apex:outputText value="{!errorText}" escape="false" rendered="{!NOT(ISBLANK(errorText))}" />
                                 </div>
                             </div>
+                            </apex:outputPanel>
                         </apex:outputPanel>
                     </apex:form>
                 </div>
@@ -263,15 +344,7 @@
                             target="_blank" 
                             style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; cursor: pointer;">
                         </a>
-                    </div>
-
-                    <div class="support-link-wrapper">
-                        <a href="/s/article/Customer-Portal-Registration-Login-and-Password-Help" target="_blank">Customer Portal: Registration, Login, and Password Help</a>
-                    </div>
-
-                    <div class="support-link-wrapper">
-                        <a href="/s/article/Saving-your-device-so-you-don-t-need-a-security-code-every-time" target="_blank">Saving your device so you don’t need a security code every time</a>
-                    </div>                    
+                    </div>                 
                 </div>
 
             </div>
@@ -281,40 +354,75 @@
         <c:YH_Footer />
     </div>
     <script type="text/javascript">
-        function validateLoginForm(event) {
+        function validateLoginForm(event) { 
             event.preventDefault();
             var emailInput = document.querySelector('[id$="emailField"]');
             var passwordInput = document.querySelector('[id$="passwordField"]');
             var emailWrap = document.getElementById('emailWrapper');
             var passwordWrap = document.getElementById('passwordWrapper');
             var clientErrBox = document.getElementById('clientErrorBlock');
+            var invalidEmailErrBox = document.getElementById('invalidEmailErrorBlock');
             
             var isValid = true;
-            
+            var isEmailBlank = false;
+            var isPasswordBlank = false;
+            var isEmailInvalid = false;
+         
             emailWrap.style.borderColor = "transparent";
             passwordWrap.style.borderColor = "transparent";
             clientErrBox.style.display = "none";
+            invalidEmailErrBox.style.display = "none";
             
-            if (!emailInput.value || emailInput.value.trim() === "") {
+            if (!emailInput.value || emailInput.value.trim() === "") { 
                 emailWrap.style.borderColor = "#f65366";
+                isEmailBlank = true;
                 isValid = false;
-            }
+            }else {
+                var emailValue = emailInput.value.trim();
+                var emailRegex = /^[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}$/;
+                if (emailValue.includes('..') || !emailRegex.test(emailValue)) {
+                    emailWrap.style.borderColor = "#f65366";
+                     isEmailInvalid = true;
+                    isValid = false;
+                }
+            }        
             
-            if (!passwordInput.value || passwordInput.value.trim() === "") {
+            if (!passwordInput.value || passwordInput.value.trim() === "") { 
                 passwordWrap.style.borderColor = "#f65366";
+                isPasswordBlank = true;
                 isValid = false;
-            }
-            
-            if (!isValid) {
-                clientErrBox.style.display = "block";
+            }    
+
+            if (!isValid) { 
+                if(isEmailBlank || isPasswordBlank){
+                    clientErrBox.style.display = "block";
+                }
+                if(isEmailInvalid){
+                    invalidEmailErrBox.style.display = "block";
+                }
+               
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 return false; 
             }
-            if (isValid) {
+
+            if (isValid) { 
                 callLoginMethod();
             }
             return isValid; 
         }
+
+        function togglePassword() {
+            const passwordField = document.querySelector('[id$="passwordField"]');
+            const eyeIcon = document.getElementById('eyeIconUse');
+            const showPassword = passwordField.type === 'password';
+
+            passwordField.type = showPassword ? 'text' : 'password';
+
+            eyeIcon.setAttribute('href',
+                                showPassword ? '{!URLFOR($Asset.SLDS,"assets/icons/utility-sprite/svg/symbols.svg#preview")}'
+                                             : '{!URLFOR($Asset.SLDS,"assets/icons/utility-sprite/svg/symbols.svg#hide")}'
+            );
+    }
     </script>
 </body>
 </html>

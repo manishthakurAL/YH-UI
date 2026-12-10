@@ -5,6 +5,7 @@ public with sharing class ManageCustomerPortalSelfRegistrationCtr {
     public String email { get; set; }
 
     public Date dateOfBirth { get; set; }
+    public String dateOfBirthText { get; set; }
     public String postCode { get; set; }
 
     public String firstNameValidationMessage { get; set; }
@@ -75,9 +76,22 @@ public with sharing class ManageCustomerPortalSelfRegistrationCtr {
         this.sucessMessage = null;
     }
 
-    
+    private void parseDateOfBirth(){
+        
+        if (String.isNotBlank(this.dateOfBirthText)) {
+            List<String> parts = this.dateOfBirthText.split('/');
+            if (parts.size() == 3) {
+                this.dateOfBirth = Date.newInstance(
+                    Integer.valueOf(parts[2]), 
+                    Integer.valueOf(parts[1]), 
+                    Integer.valueOf(parts[0])  
+                );
+            }
+        }
+    }
     
     public PageReference registerUser() {
+        parseDateOfBirth();
         this.clearMessages();
         Account matchedAccount = getMatchedAccountBasedonEmailAndDOB();
         if(matchedAccount != null){

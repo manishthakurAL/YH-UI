@@ -1,0 +1,127 @@
+<template>
+    <article class={cardClass}>
+        <!-- Always visible -->
+        <button
+            type="button"
+            class="card-header"
+            aria-expanded={ariaExpanded}
+            aria-controls={contentId}
+            onclick={handleCardToggle}>
+
+            <div class="card-header-content">
+                    <h2 class="card-title">
+                        {viewModel.header}
+                    </h2>
+                <template lwc:if={viewModel.subHeader}>
+                    <p class="card-subtitle">
+                        {viewModel.subHeader}
+                    </p>
+                </template>
+            </div>
+
+            <div class="card-aside">
+                <template lwc:if={dateLabel}>
+                    <time class="card-time">
+                        {dateLabel}
+                    </time>
+                </template>
+
+                <lightning-icon
+                    icon-name={toggleIcon}
+                    alternative-text={toggleAlternativeText}
+                    title={toggleAlternativeText}
+                    size="x-small"
+                    class="card-toggle-icon">
+                </lightning-icon>
+            </div>
+        </button>
+
+        <!-- Collapsible content -->
+            <template lwc:if={isExpanded}>
+                <div id={contentId} class="card-body">
+
+                    <template lwc:if={hasRestrictedAccess}>
+                        <template lwc:if={viewModel.hasStages}>
+                            <section class="events-section">
+                                <h3 class="section-heading">
+                                    EVENTS (in this order)
+                                </h3>
+
+                                <div class="timeline">
+                                    <template  for:each={viewModel.stages} for:item="stage">
+
+                                        <div key={stage.key} class={stage.rowClass}>
+
+                                            <div class="timeline-marker">
+                                                <span class={stage.iconContainerClass}>
+                                                    <lightning-icon
+                                                        icon-name={stage.iconName}
+                                                        size="x-small"
+                                                        alternative-text={stage.title}
+                                                        class={stage.iconClass}>
+                                                    </lightning-icon>
+                                                </span>
+                                            </div>
+
+                                            <div class="timeline-content">
+                                                <div class="stage-header-row">
+                                                <h4 class={stage.titleClass}>
+                                                    {stage.title}
+                                                </h4>
+                                                <!-- <template lwc:if={stage.hasActivityTime}>
+                                                    <time class="stage-activity-time">
+                                                        {stage.activityTime}
+                                                    </time>
+                                                </template> -->
+                                                <template lwc:if={stage.hasActivityDateTime}>
+                                                <time
+                                                    class="stage-activity-date-time"
+                                                    datetime={stage.activityDateTimeValue}>
+
+                                                    <span class="stage-activity-date">
+                                                        {stage.activityDate}
+                                                    </span>
+
+                                                    <span class="stage-activity-time">
+                                                        {stage.activityTime}
+                                                    </span>
+                                                </time>
+                                            </template>
+                                            </div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </section>
+                        </template>
+                    </template>
+                    <section class="details-section">
+                        <template lwc:if={viewModel.hasDetailRows}>
+                            <template for:each={viewModel.detailRows} for:item="row">
+
+                                <div key={row.key} class="detail-row">
+
+                                    <template lwc:if={row.label}>
+                                        <strong class="detail-label">
+                                            {row.label}:
+                                        </strong>
+                                    </template>
+
+                                    <lightning-formatted-rich-text
+                                        value={row.value}>
+                                    </lightning-formatted-rich-text>
+                                </div>
+                            </template>
+                        </template>
+
+                        <template lwc:else>
+                            <p class="no-action">
+                                No action required
+                            </p>
+                        </template>
+                    </section>
+                </div>
+            </template>
+        
+    </article>
+</template>

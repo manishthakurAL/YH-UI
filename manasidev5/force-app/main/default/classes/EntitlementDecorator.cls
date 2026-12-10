@@ -12,4 +12,5 @@ public with sharing class EntitlementDecorator {
     public static final String PLACE_ENTITLEMENT_PROCESS_NAME = 'Place Entitlement Process';
     public static final String TENANCY_ENTITLEMENT_PROCESS_NAME = 'Tenancy Entitlement Process';
     public static final String AWAABS_STD_ENTITLEMENT_PROCESS_NAME = 'Awaabs Law Standard Entitlement Process';
+    public static final String AWAABS_HAZARD_ENTITLEMENT_PROCESS_NAME = 'Awaabs Law Hazard Entitlement Process';
 }

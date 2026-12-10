@@ -15,9 +15,9 @@ export default class TileCards extends LightningElement {
             }
         }
     
-        get complaintUrl(){return this.customerPortalUrl ? `${this.customerPortalUrl}raise-complaint` : '#';}
-        get ASBUrl(){return this.customerPortalUrl ? `${this.customerPortalUrl}report-issue-with-neighbour` : '#';}
-        get endTenancyUrl(){return this.customerPortalUrl ? `${this.customerPortalUrl}ending-my-tenancy` : '#';}
-        get rentUrl(){return this.customerPortalUrl ? `${this.customerPortalUrl}rent` : '#';}
-        get askQuestionUrl(){return this.customerPortalUrl ? `${this.customerPortalUrl}ask-a-question` : '#';}
+        get complaintUrl(){return this.customerPortalUrl ? `${this.customerPortalUrl}/s/raise-complaint` : '#';}
+        get ASBUrl(){return this.customerPortalUrl ? `${this.customerPortalUrl}/s/report-issue-with-neighbour` : '#';}
+        get endTenancyUrl(){return this.customerPortalUrl ? `${this.customerPortalUrl}/s/ending-my-tenancy` : '#';}
+        get rentUrl(){return this.customerPortalUrl ? `${this.customerPortalUrl}/s/rent` : '#';}
+        get askQuestionUrl(){return this.customerPortalUrl ? `${this.customerPortalUrl}/s/ask-a-question` : '#';}
 }

@@ -43,6 +43,18 @@
     "trustedSiteName" : "www.googletagmanager.com",
     "trustedSiteUrl" : "https://www.googletagmanager.com/gtag/js",
     "type" : "trustedSitesForScripts"
+  }, {
+    "id" : "3b1d82e3-8a0e-4e94-afa6-eeadb44ed7c7",
+    "isActive" : true,
+    "trustedSiteName" : "GTM JS",
+    "trustedSiteUrl" : "https://www.googletagmanager.com/gtm.js",
+    "type" : "trustedSitesForScripts"
+  }, {
+    "id" : "4d578609-5298-47e8-8925-d2f840f8ff2e",
+    "isActive" : true,
+    "trustedSiteName" : "cookie control",
+    "trustedSiteUrl" : "https://cc.cdn.civiccomputing.com/9/cookieControl-9.x.min.js",
+    "type" : "trustedSitesForScripts"
   } ],
   "type" : "site"
 }

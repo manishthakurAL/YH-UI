@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <isExposed>false</isExposed>
+    <masterLabel>SOR Added List</masterLabel>
+    <description>Displays the list of SORs added via the LocatorPlus iframe. Consumed by the Diagnostic And Logging Tool component.</description>
+</LightningComponentBundle>

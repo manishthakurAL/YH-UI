@@ -24,7 +24,7 @@ private class dlrs_VettingTest
             insert p;
         Case c = new Case();
         Insert c;
-        YH_Application__c ap = new YH_Application__c(Case__c=c.Id, Property__c=p.Id);
+        YH_Application__c ap = new YH_Application__c(Case__c=c.Id, Property__c=p.Id, OfferStatus__c=ApplicationDecorator.OFFER_STATUS_NO_RESPONSE);
         Insert ap;        
         Applicant__c a = new Applicant__c(contact__c=con.Id, Application__c=ap.Id, ApplicantType__c=MemberDecorator.TYPE_SOLO);
         Insert a;

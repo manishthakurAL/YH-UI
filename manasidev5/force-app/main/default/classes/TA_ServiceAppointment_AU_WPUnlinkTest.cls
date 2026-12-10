@@ -66,8 +66,8 @@ private class TA_ServiceAppointment_AU_WPUnlinkTest {
         for(WorkPlan wpRec : wpMap.values()){
             system.Assert.areNotEqual(null, wpRec.ServiceAppointment__c);
         	system.Assert.areEqual(true, wpRec.IsServiceAppointmentLinked__c);
-            system.Assert.areEqual(true, wpRec.Name.startsWith('Test Plan Template for SA-'));
-            system.Assert.areEqual(true, wpRec.Name.endsWith('- Tech Resource'));
+            system.Assert.areEqual(true, wpRec.Name.startsWith('Test Plan Template - SA-'));
+            system.Assert.areEqual(true, wpRec.Name.endsWith(' : Completed'));
         }
 
         list<WorkPlanShare> wpShareList = UthWorkPlanShare.getAll(new list<Id>(wpMap.keyset()), new list<Id>{UthServiceResource.getAll()[0].RelatedRecordId});

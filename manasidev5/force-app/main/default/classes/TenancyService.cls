@@ -194,6 +194,7 @@ public without sharing class TenancyService {
                                     AND IsActive__c = true
                                     AND Tenancy__c != Null
                                     AND (Type__c =: MemberDecorator.TYPE_SOLO OR Type__c =: MemberDecorator.TYPE_JOINT)]) {
+                                        
                                 if((memberByAccountId.containsKey(mem.Contact__r.AccountId) 
                                     || (mem.AssetClass__c != PropertyDecorator.FLAT_ASSET_CLASS 
                                         && mem.AssetClass__c != PropertyDecorator.HOUSE_ASSET_CLASS) )){
@@ -250,12 +251,14 @@ public without sharing class TenancyService {
         return TenancyDecorator.TENANCY_SHARING + tenancyName.replace('-', '_');
     }
 
-    /* Portal users' sharing model doesn't grant record-level access to
-       YH_Property__c, so a "with sharing" traversal silently nulls out
-       the property's rent fields even though the tenant has every right
-       to see their own rent amount. This bypasses sharing (this class is
-       "without sharing") to read just the fields the rent overview card
-       needs. */
+
+    public YH_Tenancy__c setSuccessionGranted(Id tenancyId, Boolean successionGranted) {
+        return new YH_Tenancy__c (
+            id = tenancyId,
+            SuccessionGranted__c = successionGranted
+        );
+    }
+
     public Map<Id, YH_Tenancy__c> getTenanciesWithRentDetails(Set<Id> tenancyIds) {
         return new Map<Id, YH_Tenancy__c>(
             [SELECT Id, YH_ChargeFrequency__c, Property__r.CurrentGrossRent__c

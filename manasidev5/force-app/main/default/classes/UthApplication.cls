@@ -42,7 +42,8 @@ public with sharing class UthApplication {
             VideoWalkthroughProvided__c = ApplicationDecorator.YES,
             YHEmployeeRelatedToYH_Employee__c = ApplicationDecorator.YES,
             FloorplanProvided__c = ApplicationDecorator.YES,
-            HowWillHomeBeFurnished__c = 'Good'
+            HowWillHomeBeFurnished__c = 'Good',
+            OfferStatus__c = ApplicationDecorator.OFFER_STATUS_NO_RESPONSE
         );
         return aApplication;
     }

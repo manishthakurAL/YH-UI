@@ -147,13 +147,6 @@
            
             <template if:false={isLoading}>
                 <template if:true={hasStatements}>
-                    <template if:true={isMainRentAccountAllPropertyTypes}>
-                        <div class="section-header slds-grid slds-grid_align-spread slds-m-bottom_small no-print"> 
-                            <h4 class="slds-text-heading_small">
-                                <a class="understandingRentStatement" href={understandingRentStatementURL} target="_blank">Understanding your rent statement</a>
-                            </h4>
-                        </div> 
-                    </template>
                     <c-rent-statement-table transaction-data={allStatements} ></c-rent-statement-table>
                 </template>
             </template>

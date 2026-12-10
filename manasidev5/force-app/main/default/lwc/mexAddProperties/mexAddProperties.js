@@ -14,7 +14,16 @@ export default class MexAddProperties extends LightningElement {
     error;
     warningMessage;
     @api ineligibileAgreementType = false;
+    _defaultPropertyId;
 
+    @api
+    set defaultPropertyId(value) {
+        this._defaultPropertyId = value;
+    }
+
+    get defaultPropertyId() {
+        return this._defaultPropertyId;
+    }
 
     get hasProperty(){
         return this.exchangeInfos.length > 0;
@@ -121,5 +130,18 @@ export default class MexAddProperties extends LightningElement {
             this.ineligibileAgreementType
         );
         this.dispatchEvent(attributeChangeEvent);
+    }
+
+    handleDefaultPropertyLoaded(event){
+        const propertyInfo = { ...event.detail };
+        if (
+            !this.exchangeInfos.some(
+                info =>
+                    info.property.propertyId === propertyInfo.property.propertyId
+            )
+        ) {
+            this.exchangeInfos.push(propertyInfo);
+            this.checkAgreementTypeAndSetWarning();
+        }
     }
 }

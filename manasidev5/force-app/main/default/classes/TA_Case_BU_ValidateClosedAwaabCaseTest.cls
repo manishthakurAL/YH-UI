@@ -112,6 +112,8 @@ public with sharing class TA_Case_BU_ValidateClosedAwaabCaseTest {
             awaabsCase.DateandTimeEmergencyWorkStarted__c = System.today();
             awaabsCase.DateReportSentToCustomer__c = System.today();
             awaabsCase.DateSafetyWorksCompleted__c = System.today();
+            awaabsCase.DateRepairBookedWithCustomer__c = System.today();
+            awaabsCase.FurtherWorksJobNumber__c = 'JOB123457';
             update awaabsCase;
 
             Test.stopTest();
@@ -144,6 +146,7 @@ public with sharing class TA_Case_BU_ValidateClosedAwaabCaseTest {
             Test.startTest();        
             try{
                 awaabsCase.Priority = CaseDecorator.PRIORITY_EMERGENCY;
+                awaabsCase.Description = 'Test Description';
                 update awaabsCase;
             } catch(Exception exp) {
                 actualExceptionMessage = exp.getMessage();

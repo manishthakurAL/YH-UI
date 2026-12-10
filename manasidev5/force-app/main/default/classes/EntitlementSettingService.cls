@@ -21,7 +21,7 @@ public with sharing class EntitlementSettingService {
     }
 
     public EntitlementSetting__mdt getEntitlementSetting() {
-        return [SELECT Id, StartDateTimeField__c, TimePeriod__c, TimePeriodType__c, FieldAPIName__c,BusinessHours__c FROM EntitlementSetting__mdt WHERE ObjectAPIName__c =: sObjectName 
+        return [SELECT Id, StartDateTimeField__c, TimePeriod__c, TimePeriodType__c, FieldAPIName__c,BusinessHours__c, TimeInDays__c, TimeInWeeks__c FROM EntitlementSetting__mdt WHERE ObjectAPIName__c =: sObjectName 
             AND RecordTypeAPIName__c =: recordTypeAPIName AND MilestoneName__c =: milestoneTypeName LIMIT 1];
     }
 

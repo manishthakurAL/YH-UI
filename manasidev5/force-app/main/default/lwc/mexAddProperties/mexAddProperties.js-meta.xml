@@ -11,6 +11,7 @@
             <property name="noOfPropertiesInvolved" type="Integer" label="No Of Properties Involved" description="Enter No Of Properties Involved" />
             <property name="recordId" type="String" label="Case ID" description="Enter Case ID" />
             <property name="ineligibileAgreementType" type="Boolean" label="InEligibile Agreement Type" />
+            <property name="defaultPropertyId" type="String" label="Default Property Id" />
         </targetConfig>
     </targetConfigs>
 </LightningComponentBundle>

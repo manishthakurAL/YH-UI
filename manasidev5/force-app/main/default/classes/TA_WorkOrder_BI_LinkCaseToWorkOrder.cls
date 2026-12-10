@@ -16,7 +16,8 @@ public with sharing class TA_WorkOrder_BI_LinkCaseToWorkOrder implements Trigger
     private void linkUnLinkCaseToWorkOrder(){
         Map<String, Case> casebyJobNumber = new Map<String, Case>();
         List<Case> cases = [SELECT Id, OrchardJobNumber__c, FurtherWorksJobNumber__c   
-                                FROM Case WHERE  (RecordTypeId =: CaseDecorator.RECORD_TYPE_ID_AWAABSLAW AND CaseType__c =: CaseDecorator.CASE_TYPE_DAMP_AND_MOULD)
+                                FROM Case WHERE  ((RecordTypeId =: CaseDecorator.RECORD_TYPE_ID_AWAABSLAW AND CaseType__c =: CaseDecorator.CASE_TYPE_DAMP_AND_MOULD)
+                                                    OR RecordTypeId =: CaseDecorator.RECORD_TYPE_ID_AWAABSLAW_HAZARD)
                                 AND  ( OrchardJobNumber__c IN :workOrderByJobNumber.keySet()
                                          OR FurtherWorksJobNumber__c LIKE :workOrderByJobNumberFilter.keySet() )];
         for(Case acase: cases){

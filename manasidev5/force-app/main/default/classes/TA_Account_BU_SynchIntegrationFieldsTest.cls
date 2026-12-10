@@ -24,7 +24,7 @@ private class TA_Account_BU_SynchIntegrationFieldsTest {
         Test.stopTest();
 
         for(Account aRecord: UthAccount.getAllPersonAccount()){
-            System.assertEquals(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_READY, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD));
+            System.assertEquals(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_READY, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD), 'Integration status not set correctly');
         }
     }
 
@@ -39,7 +39,7 @@ private class TA_Account_BU_SynchIntegrationFieldsTest {
         Test.stopTest();
 
         for(Account aRecord: UthAccount.getAllPersonAccount()){
-            System.assertEquals(NULL, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD));
+            System.assertEquals(NULL, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD), 'Integration status not set correctly');
         }
     }
 
@@ -61,7 +61,73 @@ private class TA_Account_BU_SynchIntegrationFieldsTest {
         Test.stopTest();
 
         for(Account aRecord: UthAccount.getAllPersonAccount()){
-            System.assertEquals(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS_FURUPD, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD));
+            System.assertEquals(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS_FURUPD, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD), 'Integration status not set correctly');
+        }
+    }
+
+    @isTest
+    static void testSetIntegrationStatusError() {
+        List<Account> allPersonAccounts = UthAccount.getAllPersonAccount();
+        
+        for(Account aRecord: allPersonAccounts){
+            aRecord.DistinctActiveMembershipTypes__pc = AccountDecorator.SOLE_TENANT;
+            aRecord.IntegrationStatus__c = SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_ERROR;
+        }
+        Database.update(allPersonAccounts, AccessLevel.SYSTEM_MODE);
+
+        for(Account aRecord: allPersonAccounts){
+            aRecord.lastName = 'lname2';
+        }
+        Test.startTest();
+        Database.update(allPersonAccounts, AccessLevel.SYSTEM_MODE);
+        Test.stopTest();
+
+        for(Account aRecord: UthAccount.getAllPersonAccount()){
+            System.assertEquals(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_READY, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD), 'Integration status not set correctly');
+        }
+    }
+
+    @isTest
+    static void testSetIntegrationStatusReady() {
+        List<Account> allPersonAccounts = UthAccount.getAllPersonAccount();
+        
+        for(Account aRecord: allPersonAccounts){
+            aRecord.DistinctActiveMembershipTypes__pc = AccountDecorator.SOLE_TENANT;
+            aRecord.IntegrationStatus__c = SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_READY;
+        }
+        Database.update(allPersonAccounts, AccessLevel.SYSTEM_MODE);
+
+        for(Account aRecord: allPersonAccounts){
+            aRecord.lastName = 'lname2';
+        }
+        Test.startTest();
+        Database.update(allPersonAccounts, AccessLevel.SYSTEM_MODE);
+        Test.stopTest();
+
+        for(Account aRecord: UthAccount.getAllPersonAccount()){
+            System.assertEquals(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_READY, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD), 'Integration status not set correctly');
+        }
+    }
+
+    @isTest
+    static void testSetIntegrationStatusInProgFurtherUpd() {
+        List<Account> allPersonAccounts = UthAccount.getAllPersonAccount();
+        
+        for(Account aRecord: allPersonAccounts){
+            aRecord.DistinctActiveMembershipTypes__pc = AccountDecorator.SOLE_TENANT;
+            aRecord.IntegrationStatus__c = SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS_FURUPD;
+        }
+        Database.update(allPersonAccounts, AccessLevel.SYSTEM_MODE);
+
+        for(Account aRecord: allPersonAccounts){
+            aRecord.lastName = 'lname2';
+        }
+        Test.startTest();
+        Database.update(allPersonAccounts, AccessLevel.SYSTEM_MODE);
+        Test.stopTest();
+
+        for(Account aRecord: UthAccount.getAllPersonAccount()){
+            System.assertEquals(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS_FURUPD, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD), 'Integration status not set correctly');
         }
     }
 
@@ -82,7 +148,7 @@ private class TA_Account_BU_SynchIntegrationFieldsTest {
         Test.stopTest();
 
         for(Account aRecord: UthAccount.getAllPersonAccount()){
-            System.assertEquals(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD));
+            System.assertEquals(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD), 'Integration status not set correctly');
         }
     }
 
@@ -103,7 +169,7 @@ private class TA_Account_BU_SynchIntegrationFieldsTest {
         Test.stopTest();
 
         for(Account aRecord: UthAccount.getAllPersonAccount()){
-            System.assertEquals(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS_FURUPD, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD));
+            System.assertEquals(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS_FURUPD, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD), 'Integration status not set correctly');
         }
     }
 
@@ -123,7 +189,7 @@ private class TA_Account_BU_SynchIntegrationFieldsTest {
         Test.stopTest();
 
         for(Account aRecord: UthAccount.getAllPersonAccount()){
-            System.assertEquals(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD));
+            System.assertEquals(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD), 'Integration status not set correctly');
         }
     }    
 
@@ -149,7 +215,7 @@ private class TA_Account_BU_SynchIntegrationFieldsTest {
         Test.stopTest();
 
         for(Account aRecord: UthAccount.getAllPersonAccount()){
-            System.assertEquals(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_SYNCHED, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD));
+            System.assertEquals(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_SYNCHED, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD),'Integration Status should be set to Synched');
         }
     }
     
@@ -175,7 +241,7 @@ private class TA_Account_BU_SynchIntegrationFieldsTest {
         Test.stopTest();
 
         for(Account aRecord: UthAccount.getAllPersonAccount()){
-            System.assertEquals(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_READY, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD));
+            System.assertEquals(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_READY, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD),'Integration Status should be set to Ready');
         }
     }  
     
@@ -202,7 +268,7 @@ private class TA_Account_BU_SynchIntegrationFieldsTest {
             for (Database.SaveResult sr : results) {
                 
                 for (Database.Error err : sr.getErrors()) {
-                    Assert.areEqual(Label.AsynchErrorMessage, err.getMessage());
+                    Assert.areEqual(Label.AsynchErrorMessage, err.getMessage(),'Error message should match');
                 }
                   
             }   
@@ -231,7 +297,7 @@ private class TA_Account_BU_SynchIntegrationFieldsTest {
         Test.stopTest();
 
         for(Account aRecord: UthAccount.getAllPersonAccount()){
-            System.assertEquals(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_READY, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD));
+            System.assertEquals(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_READY, aRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD),'Intgration Status should be set to Ready');
         }
     }  
     
@@ -258,7 +324,7 @@ private class TA_Account_BU_SynchIntegrationFieldsTest {
             for (Database.SaveResult sr : results) {
                 
                 for (Database.Error err : sr.getErrors()) {
-                    Assert.areEqual(Label.AsynchErrorMessage, err.getMessage());
+                    Assert.areEqual(Label.AsynchErrorMessage, err.getMessage(),'Error message should match');
                 }
                   
             }   

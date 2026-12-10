@@ -3,7 +3,8 @@ public with sharing class TA_Case_AU_CaseWorkOrderLink implements TriggerAction.
     public void afterUpdate(List<Case> newList, List<Case> oldList){
         Map<Id, Case> oldMap = new Map<Id, Case>(oldList);
         for(Case acase : newList){
-            if(acase.RecordTypeId == CaseDecorator.RECORD_TYPE_ID_AWAABSLAW && acase.CaseType__c == CaseDecorator.CASE_TYPE_DAMP_AND_MOULD){
+            if((acase.RecordTypeId == CaseDecorator.RECORD_TYPE_ID_AWAABSLAW && acase.CaseType__c == CaseDecorator.CASE_TYPE_DAMP_AND_MOULD)
+                    || acase.RecordTypeId == CaseDecorator.RECORD_TYPE_ID_AWAABSLAW_HAZARD){
                 if(String.isNotBlank(acase.OrchardJobNumber__c)  && acase.OrchardJobNumber__c != oldMap.get(acase.Id).OrchardJobNumber__c){
                     caseByJobNumber.put(acase.OrchardJobNumber__c, acase);
 

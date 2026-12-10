@@ -23,7 +23,7 @@ public inherited sharing abstract class SObjectRecordChangeDetector{
     protected virtual void identifyFieldChanges(Sobject newRecord, Sobject oldRecord){
         if( newRecord.get(SObjectRecordChangeDetectorDecorator.LAST_SYNCH_DIRECTION) == null ){
             SObjectChangeDetectionSettingService sObjChngeDetectionSvc = new SObjectChangeDetectionSettingService(
-                                                                            String.valueOf(newRecord.getSObjectType()));
+                                                                            String.valueOf(newRecord.getSObjectType()).removeEnd('__c'));
             if(sObjChngeDetectionSvc.sObjectFieldChangeDetectionSettings != null){
                 for(SObjectFieldChangeDetectionSetting__mdt fieldChngDetSetting: 
                                             sObjChngeDetectionSvc.sObjectFieldChangeDetectionSettings){
@@ -76,7 +76,15 @@ public inherited sharing abstract class SObjectRecordChangeDetector{
                     }
                 }
             }else if(newRecord.get(SObjectRecordChangeDetectorDecorator.LAST_SYNCH_DIRECTION) == SObjectRecordChangeDetectorDecorator.LAST_SYNCH_DIRECTION_SF_TO_EXTERNAL_ASYNC){
-                System.debug(newRecord.get(SObjectRecordChangeDetectorDecorator.LAST_SYNCH_DIRECTION));
+                if( newIntStatus == SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_SYNCHED || newIntStatus == SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_ERROR){ 
+                    if(  oldIntStatus == SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS_FURUPD){
+                                    newRecord.put(SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD,
+                                            SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_READY);
+                    } else if( oldIntStatus == SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_READY || oldIntStatus ==  SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_ERROR){
+                            newRecord.addError(Label.AsynchErrorMessage);
+                    }
+                }
+            }else if(newRecord.get(SObjectRecordChangeDetectorDecorator.LAST_SYNCH_DIRECTION) == SObjectRecordChangeDetectorDecorator.LAST_SYNCH_DIRECTION_SF_TO_EXTERNAL_ASYNC_CLAIMED){
                 if( newIntStatus == SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_SYNCHED || newIntStatus == SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_ERROR){ 
                     if(  oldIntStatus == SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS_FURUPD){
                                     newRecord.put(SobjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD,
@@ -86,6 +94,7 @@ public inherited sharing abstract class SObjectRecordChangeDetector{
                     }
                 }
             }
+                
 
         }
     }
@@ -96,10 +105,12 @@ public inherited sharing abstract class SObjectRecordChangeDetector{
 
     protected virtual void setIntegrationStatusOnRecord(Sobject newRecord, Sobject oldRecord){
         string intStatus;
-        if(newRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD) == null){
-            intStatus = SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_READY;
-        }else if(newRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD) == SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS){
+        if(newRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD) == SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS){
             intStatus = SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS_FURUPD;
+        }else if(newRecord.get(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD) == SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS_FURUPD){
+            intStatus = SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_IN_PROGRESS_FURUPD;
+        }else{
+            intStatus = SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_READY;
         }
         newRecord.put(SObjectRecordChangeDetectorDecorator.INTEGRATION_STATUS_FIELD, intStatus);
         newRecord.put(SObjectRecordChangeDetectorDecorator.LAST_SF_INT_STATUS_TS_IN_MS_FIELD, 

@@ -1,5 +1,5 @@
 trigger ServiceAppointmentTrigger on ServiceAppointment (
-    after update
+    before insert, before update, after update
 ) {
     new MetadataTriggerHandler().run();
 }

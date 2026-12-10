@@ -63,6 +63,12 @@ public with sharing class YHLoginController {
         private set;
     }
 
+    UserLoginSessionService userLoginSessionService;
+
+    public YHLoginController(){
+        this.userLoginSessionService = new UserLoginSessionService();
+    }
+
     public PageReference doLogin() {
         PageReference pageReference;
         this.resetValues();
@@ -74,6 +80,13 @@ public with sharing class YHLoginController {
             
             if(this.usernameExist){
                 pageReference = Site.login(this.emailAddress, this.password, '/s/');
+                if(pageReference != null){
+                    this.userLoginSessionService = new UserLoginSessionService()
+                        .linkUser(this.currentUser.Id)
+                        .stage1Status(UserLoginSessionDecorator.STAGE1_AUTH_SUCCESS)
+                        .linkRecentLoginHistory(this.currentUser.Id)
+                        .createUserLoginSession();
+                }
             } else {
                 this.setUserNotExist();
             }
@@ -86,7 +99,23 @@ public with sharing class YHLoginController {
                 this.accountLocked();
                 this.sendNotifications();
                 new MfaTrustedDeviceService().revokeTrustDeviceOnAccountLockout(CustomerTrustedDeviceDecorator.ACCOUNT_LOCKED_LOGINDETAILS_REVOKE_REASON, this.currentUser.Id);
+                try{
+                    this.userLoginSessionService = new UserLoginSessionService()
+                        .linkUser(this.currentUser.Id)
+                        .stage1Status(UserLoginSessionDecorator.STAGE1_AUTH_LOCKED)
+                        .userIsLocked()
+                        .linkRecentLoginHistory(this.currentUser.Id)
+                        .createUserLoginSession();
+                } catch (Exception e){}
+                
             } else {
+                try{
+                    this.userLoginSessionService = new UserLoginSessionService()
+                        .linkUser(this.currentUser.Id)
+                        .stage1Status(UserLoginSessionDecorator.STAGE1_AUTH_FAILED)
+                        .linkRecentLoginHistory(this.currentUser.Id)
+                        .createUserLoginSession();
+                } catch(Exception e){}
                 this.setError();
             }
         }

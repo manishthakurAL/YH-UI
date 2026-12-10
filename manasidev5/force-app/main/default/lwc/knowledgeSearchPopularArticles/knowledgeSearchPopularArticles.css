@@ -24,61 +24,6 @@
     border: 0;
 }
 
-.search-form {
-    margin: 0 0 20px 0;
-}
-
-.search-row {
-    display: flex;
-    gap: 12px;
-}
-
-.search-input {
-    flex: 1 1 auto;
-    min-width: 0;
-    height: 48px;
-    padding: 0 18px;
-    border: none;
-    border-radius: 12px;
-    font-family: inherit;
-    font-size: 15px;
-    color: #1a1a2e;
-    background: #ffffff;
-}
-
-.search-input::placeholder {
-    color: #6b6b7a;
-}
-
-.search-input:focus-visible {
-    outline: 3px solid #ffffff;
-    outline-offset: 2px;
-}
-
-.search-button {
-    flex: 0 0 auto;
-    height: 48px;
-    padding: 0 28px;
-    border: none;
-    border-radius: 12px;
-    font-family: inherit;
-    font-size: 15px;
-    font-weight: 700;
-    color: #ffffff;
-    background: var(--yh-search-accent);
-    cursor: pointer;
-    transition: background-color 0.15s ease;
-}
-
-.search-button:hover {
-    background: var(--yh-search-accent-hover);
-}
-
-.search-button:focus-visible {
-    outline: 3px solid #ffffff;
-    outline-offset: 2px;
-}
-
 .section-subheading {
     margin: 0 0 12px 0;
     color: var(--yh-search-text-muted);

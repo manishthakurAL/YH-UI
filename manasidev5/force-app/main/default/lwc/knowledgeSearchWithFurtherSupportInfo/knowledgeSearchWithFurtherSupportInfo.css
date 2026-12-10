@@ -1,0 +1,80 @@
+:host {
+    --primary: #34215a;
+    --pink: #F65B87;
+    --bg: #efedf2;
+
+    display: block;
+    background: var(--bg);
+    font-family: 'Source Sans Pro', Arial, sans-serif;
+}
+
+.main-column {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+    background: var(--primary);
+    color: white;
+}
+
+
+.link-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    font-size: 15px;
+    padding-left: 20px;
+}
+
+.icon {
+    margin-right: 12px;
+    --slds-c-icon-color-foreground-default: #ffffff;
+}
+
+.link-text {
+    flex: 1;
+}
+
+.title {
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+.contact-card {
+    margin-top: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding-left:20px;
+    font-size: 15px;
+
+}
+
+.contact-icon {
+    --slds-c-icon-color-foreground-default:#ffffff;
+}
+
+.contact-title {
+    font-size: 20px;
+    color: #ffffff;
+}
+
+.contact-number {
+    margin-top: 8px;
+    color: #ffffff;
+    font-size: 15px;
+    margin-bottom: 20px;
+}
+
+.not-found-heading {
+   padding-left:20px;
+   font-size: 20px;
+}
+
+.link-item:hover {
+    cursor: pointer;
+}
+
+.telephone-number{
+    color:#F06B84 !important;
+}

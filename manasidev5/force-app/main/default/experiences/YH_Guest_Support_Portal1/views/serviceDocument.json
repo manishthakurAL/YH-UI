@@ -1,0 +1,46 @@
+{
+  "appPageId" : "d04aea56-4f43-43c1-9949-35f46786f71a",
+  "componentName" : "siteforce:sldsOneColLayout",
+  "dataProviders" : [ ],
+  "id" : "010f0682-1102-4943-9200-105ede32f132",
+  "label" : "Service Document",
+  "regions" : [ {
+    "id" : "3ccabe8f-f7f6-460a-af84-a353623bf715",
+    "regionName" : "header",
+    "type" : "region"
+  }, {
+    "components" : [ {
+      "componentAttributes" : { },
+      "componentName" : "runtime_service_fieldservice:serviceDocumentView",
+      "id" : "96df4746-b903-4e13-b53f-473960cff93c",
+      "renderPriority" : "NEUTRAL",
+      "renditionMap" : { },
+      "type" : "component"
+    } ],
+    "id" : "ca624f6f-9939-4c7c-9179-86b08fa91438",
+    "regionName" : "content",
+    "type" : "region"
+  }, {
+    "id" : "ec9640df-84cc-48e7-a4b8-0c6738eb64f5",
+    "regionName" : "footer",
+    "type" : "region"
+  }, {
+    "components" : [ {
+      "componentAttributes" : {
+        "customHeadTags" : "",
+        "description" : "",
+        "title" : "Service Document"
+      },
+      "componentName" : "forceCommunity:seoAssistant",
+      "id" : "ee0cb020-228b-47e4-96b3-fc9b45adc5e4",
+      "renditionMap" : { },
+      "type" : "component"
+    } ],
+    "id" : "177c4000-4f81-4c7b-9f3e-71c411b50973",
+    "regionName" : "sfdcHiddenRegion",
+    "type" : "region"
+  } ],
+  "themeLayoutType" : "Inner",
+  "type" : "view",
+  "viewType" : "ServiceDocument"
+}

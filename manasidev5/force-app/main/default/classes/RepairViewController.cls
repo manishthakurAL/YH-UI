@@ -14,9 +14,11 @@ public with sharing class RepairViewController {
             }
         }else{
             List<Case> cases = new CaseService().getCaseAndTenancyDetails(recordId);
-            for(Case caseRecord : cases) {
+            if(!cases.isEmpty()){
+                for(Case caseRecord : cases){
                     TenancyGroupWrapper tenancy = new TenancyGroupWrapper(caseRecord);
                     tenancyList.add(tenancy);
+                }
             }
         }
         return tenancyList;
@@ -135,6 +137,7 @@ public with sharing class RepairViewController {
             this.isActive = caseRecord.Tenancy__r.Active__c;
             this.tenancyNumber = caseRecord.Tenancy__r.YH_TenancyNumber__c;
             this.propertyNumber = caseRecord.Tenancy__r.OrchardPropertyReferenceNumber__c;
+            this.occupancyStartDate = caseRecord.Tenancy__r.StartDate__c;
         }
     }
 

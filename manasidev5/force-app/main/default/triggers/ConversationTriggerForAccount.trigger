@@ -1,0 +1,1 @@
+trigger ConversationTriggerForAccount on Account (after insert, after update) { if (Trigger.isInsert) {smagicinteract.TriggerUtility.updateConversations(JSON.serialize(Trigger.new));} if (Trigger.isUpdate) {smagicinteract.TriggerUtility.updateConversations(JSON.serialize(Trigger.new), JSON.serialize(Trigger.old));} }

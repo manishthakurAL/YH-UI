@@ -78,6 +78,7 @@ global without sharing class CaseMilestoneTimeCalculator implements Support.Mile
         set;
     }
     
+    @testVisible
     private EntitlementSetting__mdt entitlementSetting {
         get{
             if( this.entitlementSetting == null && this.entitlementSettingService != null ){
@@ -181,8 +182,9 @@ global without sharing class CaseMilestoneTimeCalculator implements Support.Mile
                     String startDateTimeFieldName = String.isEmpty(this.entitlementSetting.StartDateTimeField__c) ? 'SLAStartDate__c' : this.entitlementSetting.StartDateTimeField__c;
                     DateTime startDateTime = DateTime.valueOf(caseRec.get(startDateTimeFieldName));
                     DateTime targetDateTime = null;
-                    if (this.entitlementSetting.TimePeriodType__c == EntitlementSettingDecorator.TIME_PERIOD_TYPE_DAY) {
-                        targetDateTime = this.businessHourService.addBusinessDays(startDateTime, Integer.valueOf(this.entitlementSetting.TimePeriod__c) );
+                    if (this.entitlementSetting.TimePeriodType__c == EntitlementSettingDecorator.TIME_PERIOD_TYPE_DAY ||
+                            this.entitlementSetting.TimePeriodType__c == EntitlementSettingDecorator.TIME_PERIOD_TYPE_WEEK) {
+                        targetDateTime = this.calculatePeriodTargetDateTime(startDateTime);
                     } else if (this.entitlementSetting.TimePeriodType__c == EntitlementSettingDecorator.TIME_PERIOD_TYPE_FIELD) {
                         if (this.entitlementSettingService.sObjectDescribeResult.fields.getMap().get(this.entitlementSetting.FieldAPIName__c).getDescribe().getType() == Schema.DisplayType.Date) {
                             Date targetDate = Date.valueOf(caseRec.get(this.entitlementSetting.FieldAPIName__c));
@@ -205,5 +207,17 @@ global without sharing class CaseMilestoneTimeCalculator implements Support.Mile
             }
         }
         return totalMinutes;
+    }
+
+    @testVisible
+    private DateTime calculatePeriodTargetDateTime(DateTime startDateTime){
+        DateTime targetDateTime;
+        if (this.entitlementSetting.TimePeriodType__c == EntitlementSettingDecorator.TIME_PERIOD_TYPE_WEEK) {
+            targetDateTime = this.businessHourService.addWeeksFromNextBusinessDay(startDateTime, Integer.valueOf(this.entitlementSetting.TimeInWeeks__c));
+        }else {
+            Decimal noOfDays = (this.entitlementSetting.TimePeriod__c != null) ? this.entitlementSetting.TimePeriod__c : this.entitlementSetting.TimeInDays__c;
+            targetDateTime = this.businessHourService.addBusinessDays(startDateTime, Integer.valueOf(noOfDays));
+        }
+        return targetDateTime;
     }
 }

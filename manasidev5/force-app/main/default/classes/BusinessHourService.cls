@@ -252,6 +252,14 @@ public with sharing class BusinessHourService {
         return remainingTime.intValue();
     }
 
+    public DateTime addWeeksFromNextBusinessDay(DateTime startDate, Integer noOfWeeks) {
+        DateTime dayAfterStart = DateTime.newInstance(startDate.date().addDays(1), Time.newInstance(0, 0, 0, 0));
+        Date dayOne = getNextBusinessDay(dayAfterStart, null).date();
+        Date targetDate = dayOne.addDays(noOfWeeks * 7);
+        Time targetDateDayEndTime = getBusinessEndTime(DateTime.newInstance(targetDate, Time.newInstance(12, 0, 0, 0)).format('EEEE').toLowerCase());
+        return DateTime.newInstance(targetDate, targetDateDayEndTime);
+    }
+    
     public DateTime addBusinessDays( DateTime startDate, Integer noOfDays) {
         Long daysInMillisecond = (Long) noOfDays * (Long) 28800000;
         DateTime targetDateTime = BusinessHours.add(businessHour.Id, startDate, daysInMillisecond); 

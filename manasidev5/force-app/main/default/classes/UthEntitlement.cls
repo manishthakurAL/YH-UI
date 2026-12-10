@@ -160,6 +160,26 @@ public with sharing class UthEntitlement {
         }
         set;
     }
+
+    private static SlaProcess awaabsHazardSLAProcess {
+        get {
+            if(awaabsHazardSLAProcess == null){
+                List<SlaProcess> slaProcessList = [
+                    SELECT FIELDS(Standard)
+                    FROM SlaProcess 
+                    WHERE Name =: EntitlementDecorator.AWAABS_HAZARD_ENTITLEMENT_PROCESS_NAME
+                    AND IsActive = true
+                    ORDER BY VersionNumber DESC
+                    LIMIT 1
+                ];
+                if(!slaProcessList.isEmpty()){
+                    awaabsHazardSLAProcess = slaProcessList[0];
+                }
+            }
+            return awaabsHazardSLAProcess;
+        }
+        set;
+    }
     
     public static Entitlement buildComplaintEntitlement(Id accountId){
         BusinessHourService businessHourService = new BusinessHourService(BusinessHourDecorator.DEFAULT_BUSINESS_HOUR);
@@ -263,6 +283,19 @@ public with sharing class UthEntitlement {
             EndDate = System.today().addYears(10)
         );
         return awaabsEntitlement;
+    }
+
+    public static Entitlement buildAwaabsLawHazardEntitlement(Id accountId){
+        BusinessHourService businessHourService = new BusinessHourService(BusinessHourDecorator.DEFAULT_BUSINESS_HOUR);
+        Entitlement awaabsHazardEntitlement = new Entitlement(
+            AccountId = accountId,
+            BusinessHoursId = businessHourService.businessHour.Id,
+            Name = EntitlementDecorator.AWAABS_HAZARD_ENTITLEMENT_PROCESS_NAME,
+            SlaProcessId = awaabsHazardSLAProcess.Id,
+            StartDate = System.today(),
+            EndDate = System.today().addYears(10)
+        );
+        return awaabsHazardEntitlement;
     }
 
     public static Entitlement get(String entitlementName){

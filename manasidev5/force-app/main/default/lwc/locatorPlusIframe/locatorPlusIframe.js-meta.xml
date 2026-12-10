@@ -9,6 +9,7 @@
     <targetConfigs>
         <targetConfig targets="lightning__FlowScreen">
             <property name="portalRepairsEmail" type="String" label="Email Parameter" description="Email address to pass in the iframe URL"/>
+            <property name="iframeUrl" type="String" label="Iframe URL" description="URL for the iframe"/>
         </targetConfig>
     </targetConfigs>
 </LightningComponentBundle>

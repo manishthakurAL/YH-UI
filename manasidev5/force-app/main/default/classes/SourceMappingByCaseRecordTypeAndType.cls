@@ -4,17 +4,19 @@ public with sharing class SourceMappingByCaseRecordTypeAndType {
     private String caseType;
     private Id recordId;
     private Boolean validateIdWithCreateFromSobject;
+    private String initialHazardLocation;
 
     private List<String> relationOfRecordToCase;
     private Boolean isAllowedToCreateCaseFromRecord = true;
     private Boolean createNotAllowedForRT;
 
     public SourceMappingByCaseRecordTypeAndType(String recordType, String caseType, Id recordId, 
-            Boolean validateIdWithCreateFromSobject){
+            Boolean validateIdWithCreateFromSobject, String initialHazardLocation){
         this.recordType = recordType;
         this.caseType = caseType;
         this.recordId = recordId;
         this.validateIdWithCreateFromSobject = validateIdWithCreateFromSobject == null ? false : true;
+        this.initialHazardLocation = initialHazardLocation;
 
         this.relationOfRecordToCase = new List<String>();
         this.isAllowedToCreateCaseFromRecord = true;
@@ -48,7 +50,8 @@ public with sharing class SourceMappingByCaseRecordTypeAndType {
         if(inputs != null && !inputs.isEmpty()){
             SourceMappingByCaseRecordTypeAndType.Request arequest = inputs[0];
             SourceMappingByCaseRecordTypeAndType srcMappingByCaseRTandType = new SourceMappingByCaseRecordTypeAndType(
-                arequest.recordType, arequest.caseType, arequest.recordId, arequest.validateIdWithCreateFromSobject
+                arequest.recordType, arequest.caseType, arequest.recordId, arequest.validateIdWithCreateFromSobject,
+                arequest.initialHazardLocation
             );
             output = srcMappingByCaseRTandType.fetchTheCaseSourceDetails();
             outputs.add(output);
@@ -62,7 +65,7 @@ public with sharing class SourceMappingByCaseRecordTypeAndType {
         if(SourceMappingByCaseRecordTypeAndType.mappingRecord == null){
             SourceMappingByCaseRecordTypeAndType.mappingRecord = [
                 SELECT RecordType__c,
-                CreateFromSObject__c, RelationoftheRecordtoCase__c                   
+                CreateFromSObject__c, RelationoftheRecordtoCase__c, ApexImplClass__c                   
                         FROM SourceMappingbyCaseRTandType__mdt  
                         WHERE  DeveloperName =: this.recordType
             ];
@@ -111,6 +114,13 @@ public with sharing class SourceMappingByCaseRecordTypeAndType {
                     this.isAllowedToCreateCaseFromRecord = true;
                 }
 
+                if( !String.isEmpty(mappingRecord[0].ApexImplClass__c)){
+                    IRelationToCase relationToCaseImpl = (IRelationToCase) Type.forName(mappingRecord[0].ApexImplClass__c).newInstance();
+                    String relation = relationToCaseImpl.getRelation(new Case(InitialHazardLocation__c = this.initialHazardLocation));
+                    this.relationOfRecordToCase.clear();
+                    this.relationOfRecordToCase.add(relation);
+                }
+
                 if( mappingRecord[0].RelationoftheRecordtoCase__c == SourceMappingbyCaseRTandTypeDecorator.RELATIONOFRECORDTOCASESYSTEM){
                     this.createNotAllowedForRT = true;
                 }
@@ -131,6 +141,8 @@ public with sharing class SourceMappingByCaseRecordTypeAndType {
         public String recordId;
         @InvocableVariable(label='Validate Record ID with Create from Sobject' required=false)
         public Boolean validateIdWithCreateFromSobject;
+        @invocableVariable(label='Initial hazard location' required=false)
+        public String initialHazardLocation;
     }
 
     public class Response{

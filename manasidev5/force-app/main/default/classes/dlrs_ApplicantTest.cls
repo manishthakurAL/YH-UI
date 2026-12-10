@@ -25,7 +25,7 @@ private class dlrs_ApplicantTest
         Case c = new Case();
         Insert c;
         
-        YH_Application__c ap = new YH_Application__c(Case__c=c.Id, Property__c=p.Id);
+        YH_Application__c ap = new YH_Application__c(Case__c=c.Id, Property__c=p.Id, OfferStatus__c=ApplicationDecorator.OFFER_STATUS_NO_RESPONSE);
         Insert ap;
         
         Test.startTest();

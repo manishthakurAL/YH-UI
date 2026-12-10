@@ -1073,4 +1073,27 @@ public with sharing class ComplaintCaseSLACalculationServiceTest {
             Assert.areEqual(startDateTime,caseRecord.StageOneEscalatedDate__c,'Both should be equal');
         }
     }
+
+    @isTest
+    static void testRaisingToStageOneWithoutCompensationAdded() {
+
+        Id currentUserId = UserInfo.getUserId();
+        UthCase.assignComplaintStageOneCreateAndUpdatePermission();
+        System.runAs(new User(Id = currentUserId)) {
+            BusinessHourService businessHourService = new BusinessHourService(BusinessHourDecorator.DEFAULT_BUSINESS_HOUR);
+            Test.startTest();        
+            DateTime startDateTime = DateTime.newInstance(businessHourService.calculatePreviousTargetDate(-1,System.now()).date(),Time.newInstance(10,30,0,0));
+            DateTime nextBusinessStartDateTime = businessHourService.getNextBusinessDay(startDateTime,13);
+            DateTime expectedDateTime = businessHourService.getNextBusinessDay(businessHourService.add(nextBusinessStartDateTime,BusinessHourDecorator.FOUR_HOUR_IN_MILLISECONDS),13);
+            List<Contact> contactsList = UthContact.getAll();
+            Case caseRecord = UthCase.buildComplaintCase(contactsList[0].Id);
+            caseRecord.OriginalReceivedDateTime__c = startDateTime;
+            insert caseRecord;
+            Test.stopTest();        
+            caseRecord = UthCase.get(caseRecord.Id);
+
+            Assert.areEqual(CaseDecorator.STATUS_STAGE_ONE,caseRecord.Status,'Case Status must be Stage One');
+            Assert.areEqual(CaseDecorator.NO, caseRecord.CompensationOfferedInitialContact__c, 'Compensation Offered - Initial Contact should be false');
+        }
+    }
 }

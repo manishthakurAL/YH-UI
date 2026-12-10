@@ -428,7 +428,10 @@
               "borderStyle" : "outline",
               "buttonColor" : "",
               "buttonHoverColor" : "",
-              "crossObjectTypeaheadApiNames" : "",
+              "crossObjectTypeaheadApiNames" : [ {
+                "isPublic" : true,
+                "name" : "FeedItem"
+              } ],
               "iconColor" : "#FFFFFF",
               "placeholderText" : "Ask a question...",
               "placeholderTextColor" : "rgba(0, 0, 0, 0.6)",

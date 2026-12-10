@@ -13,6 +13,13 @@ public with sharing class CaseMilestoneDecorator {
     public static final String CASE_MILESTONE_MUTUALEXCHANGEDECISION = 'Mutual Exchange Decision';
     public static final String CASE_MILESTONE_INITIALEMAIL = 'Initial Email';
     public static final String CASE_MILESTONE_EMAILRESPONSE = 'Email Response';
+    public static final String CASE_MILESTONE_INVESTIGATE_AND_IDENTIFY = 'Investigate and Identify';
+    public static final String CASE_MILESTONE_CUSTOMER_REPORT = 'Produce the Customer Report';
+    public static final String CASE_MILESTONE_SAFETY_WORKS = 'Safety Works to be carried out';
+    public static final String CASE_MILESTONE_BEGIN_FURTHER_WORKS = 'Begin or Take Steps to Begin Further Works';
+    public static final String CASE_MILESTONE_START_FURTHER_WORKS = 'Start Further Works';
+    public static final String CASE_MILESTONE_EMERGENCY_WORK = 'Emergency work to be carried out';
+    public static final String CASE_MILESTONE_EMERGENCY_INVESTIGATION = 'Emergency Investigation to be carried out';
 
 
 }

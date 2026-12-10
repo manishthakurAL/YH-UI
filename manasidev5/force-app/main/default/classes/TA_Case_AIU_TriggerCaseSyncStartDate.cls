@@ -25,7 +25,8 @@ public with sharing class TA_Case_AIU_TriggerCaseSyncStartDate implements Trigge
                     || caseRecord.RecordTypeId == CaseDecorator.RECORD_TYPE_ID_EMAILRESPONSE
                     || caseRecord.RecordTypeId == CaseDecorator.RECORD_TYPE_ID_GENERAL_ENQUIRY
                     || caseRecord.RecordTypeId == CaseDecorator.RECORD_TYPE_ID_MANAGED_MOVE
-                    || caseRecord.RecordTypeId == CaseDecorator.RECORD_TYPE_ID_CUSTOMER_FEEDBACK)
+                    || caseRecord.RecordTypeId == CaseDecorator.RECORD_TYPE_ID_CUSTOMER_FEEDBACK
+                    || caseRecord.RecordTypeId == CaseDecorator.RECORD_TYPE_ID_AWAABSLAW_HAZARD)
                 ) {
                     caseIds.add(caseRecord.Id);
 

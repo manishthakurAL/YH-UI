@@ -12,9 +12,21 @@ public with sharing class UthProduct {
 
     public static List<Product2> getAll(){
         return Database.query('SELECT '+
-            String.join(new List<String>(Product2.getSObjectType().getDescribe().fields.getMap().keySet()), ',') +
-                        //add more feilds from related object as and wehn required
-            ' FROM Product2 '
-        );
+            String.join(new List<String>(Product2.getSObjectType().getDescribe().fields.getMap().keySet()), ',') +' FROM Product2 ');
+    }
+
+    public static List<Product2> buildProductList( Integer count, String productCodePrefix, String uom ) {
+        List<Product2> result = new List<Product2>();
+        for (Integer i = 1; i <= count; i++) {
+            String numberValue = String.valueOf(i).leftPad(3, '0');
+            result.add( new Product2( Name = 'Test Product ' + numberValue, ProductCode = productCodePrefix + numberValue, QuantityUnitOfMeasure = uom, IsActive = true ) );
+        }
+        return result;
+    }
+
+    public static List<Product2> createProductList( Integer count, String productCodePrefix, String uom ) {
+        List<Product2> result = buildProductList( count, productCodePrefix, uom );
+        insert result;
+        return result;
     }
 }

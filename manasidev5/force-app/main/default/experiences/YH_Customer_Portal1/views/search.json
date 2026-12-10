@@ -14,19 +14,19 @@
       "renderPriority" : "NEUTRAL",
       "renditionMap" : { },
       "type" : "component"
+    }, {
+      "componentAttributes" : { },
+      "componentName" : "c:portalSearchContainer",
+      "id" : "80cea370-7577-454e-ab5e-63529d8b58b1",
+      "renderPriority" : "NEUTRAL",
+      "renditionMap" : { },
+      "type" : "component"
     } ],
     "id" : "b9ebb41a-15f7-4922-b0b0-61937c0000cc",
     "regionName" : "header",
     "type" : "region"
   }, {
     "components" : [ {
-      "componentAttributes" : { },
-      "componentName" : "c:blankContainer",
-      "id" : "c0ca0f82-9114-45a3-a818-270bf41b60fc",
-      "renderPriority" : "NEUTRAL",
-      "renditionMap" : { },
-      "type" : "component"
-    }, {
       "componentAttributes" : {
         "scopes" : [ {
           "isPublic" : true,
@@ -48,6 +48,14 @@
   }, {
     "id" : "e1e69e3f-3e70-41d7-96cc-4cacbd85de3b",
     "regionName" : "footer",
+    "type" : "region"
+  }, {
+    "id" : "1d203bc9-834a-485e-bf8a-a237d7e92e49",
+    "regionName" : "featured",
+    "type" : "region"
+  }, {
+    "id" : "32d1ea9f-0456-4984-a2c8-6293ae1df500",
+    "regionName" : "sidebar",
     "type" : "region"
   } ],
   "themeLayoutType" : "QsLet47bQKOU023iFjtyul8RvODqdQ",

@@ -1,0 +1,42 @@
+<template>
+    <lightning-layout multiple-rows="true" horizontal-align="stretch" vertical-align="stretch">
+        <lightning-layout-item size="12" medium-device-size="12" large-device-size={tabsetLargeDeviceSize} padding="around-small">
+            <lightning-tabset variant="scoped">
+                <lightning-tab label="M3 Central">
+                    <c-m3-central
+                        profile-id={profileId}
+                        wpm={wpm}
+                        oniframeaction={handleSorsAdded}
+                    ></c-m3-central>
+                </lightning-tab>
+                <template lwc:if={showSorSearch}>
+                    <lightning-tab label="Search SOR's">
+                        <lightning-layout-item size="12" medium-device-size="12" large-device-size="8"
+                            padding="around-small">
+                            <c-sor-search onsorsadded={handleSorsAdded}>
+                            </c-sor-search>
+                        </lightning-layout-item>
+                    </lightning-tab>
+                </template>
+            </lightning-tabset>
+        </lightning-layout-item>
+        <template lwc:if={showSORAddedList}>
+            <lightning-layout-item size="12" medium-device-size="12" large-device-size="4" padding="around-small">
+                <c-sor-added-list></c-sor-added-list>
+            </lightning-layout-item>
+        </template>
+    </lightning-layout>
+    <template if:true={showSubmitButton}>
+        <div class="slds-grid slds-grid_align-end slds-grid_vertical-align-center slds-p-around_small">
+            <template if:true={errorMessage}>
+                <span class="slds-text-color_error slds-m-right_small" role="alert">{errorMessage}</span>
+            </template>
+            <lightning-button
+                variant="brand"
+                label="Submit"
+                onclick={handleSubmit}
+                disabled={isSubmitDisabled}
+            ></lightning-button>
+        </div>
+    </template>
+</template>

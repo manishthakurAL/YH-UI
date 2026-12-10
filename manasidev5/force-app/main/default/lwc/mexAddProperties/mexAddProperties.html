@@ -107,6 +107,8 @@
                         <h3 class="property-subtitle slds-expression__title">Add New Property</h3>
                         <c-mex-add-property 
                         disable-action={disableAddPropertyButton}
+                        default-property-id={defaultPropertyId}
+                        ondefaultpropertyloaded={handleDefaultPropertyLoaded}
                         ></c-mex-add-property>
                         <div class="slds-expression__buttons">
                             <lightning-button icon-name="utility:add" 
