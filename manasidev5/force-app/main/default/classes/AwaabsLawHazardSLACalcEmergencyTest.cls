@@ -287,6 +287,15 @@ private class AwaabsLawHazardSLACalcEmergencyTest {
         MetadataTriggerHandler.bypass(TA_Case_BU_ValidateUserPermissions.class.getName());
         update caseRecord;
         MetadataTriggerHandler.clearBypass(TA_Case_BU_ValidateUserPermissions.class.getName());
+        // ATF_Case_CompleteCaseMilestones queues CaseMilestoneCompleteQueueable when the inspection date is set. In real use it
+        // finishes long before the priority change. Here it would run after it and complete the new Investigate and Identify
+        // milestone before its start date is synced, so run the completion now and drop the queued job.
+        new CaseMilestoneCompleteService(new List<Id>{ caseRecord.Id }).execute();
+        for (AsyncApexJob queuedJob : [SELECT Id FROM AsyncApexJob
+                                       WHERE JobType = 'Queueable' AND Status IN ('Queued', 'Holding', 'Preparing')
+                                       AND ApexClass.Name LIKE 'CaseMilestoneComplete%']) {
+            System.abortJob(queuedJob.Id);
+        }
         caseRecord.Priority = CaseDecorator.PRIORITY_SIGNIFICANT;
         Test.startTest();
         for(CaseMilestone milestone : UthCaseMilestone.getByCaseIdKeyedByMilestoneName(caseRecord.Id).values()) {
