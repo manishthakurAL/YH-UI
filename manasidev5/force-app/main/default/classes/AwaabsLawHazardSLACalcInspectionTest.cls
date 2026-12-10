@@ -52,9 +52,9 @@ private class AwaabsLawHazardSLACalcInspectionTest {
         Test.startTest();
         update caseRecord;
         UthCaseMilestone.deliverMilestoneEvents(3);
-        Map<String, CaseMilestone> caseMilestonesByNameChanged = UthCaseMilestone.getByCaseIdKeyedByMilestoneName(caseRecord.Id);
         Test.stopTest();
         MetadataTriggerHandler.clearBypass(TA_Case_BU_ValidateUserPermissions.class.getName());
+        Map<String, CaseMilestone> caseMilestonesByNameChanged = UthCaseMilestone.getByCaseIdKeyedByMilestoneName(caseRecord.Id);
 
         Assert.areEqual(RECEIVED_NEXTDAY_DATE_TIME, caseMilestonesByNameChanged.get(MILESTONE_EMERGENCY_INVESTIGATION).TargetDate,
             'Emergency Investigation should still end on Next Day Same Time');

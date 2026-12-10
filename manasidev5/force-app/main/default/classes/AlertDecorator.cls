@@ -9,6 +9,7 @@ public with sharing class AlertDecorator {
     public static final String CATEGORY_DISABILITY = 'Disability';
     public static final String CATEGORY_AUTHORISATION_TYPE = 'Authorisation Type';
     public static final String CATEGORY_AWAABS_LAW_HAZARD = 'Awaab\'s Law Hazard';
+    public static final String CATEGORY_CASE = 'Case';
 
     public static final String SUB_CATEGORY_VULNERABLE = 'Vulnerable Customer';
     public static final String SUB_CATEGORY_RIGHT_TO_BUY = 'Right to Buy or Acquire';
@@ -21,6 +22,8 @@ public with sharing class AlertDecorator {
     public static final String SUB_CATEGORY_DEXTERITY_ISSUES = 'Dexterity issues';
     public static final String SUB_CATEGORY_MOBILITY_ISSUES = 'Mobility issues';
     public static final String SUB_CATEGORY_AWAABS_HOUSEHOLD_VULNERABILITIES = 'Awaab\'s Law Hazard - Household Vulnerabilities';
+    public static final String SUB_CATEGORY_COMPLAINT = 'Complaint';
+    public static final String SUB_CATEGORY_SAFEGUARDING = 'Safeguarding';
     
     public static final String BTF_ALERT_CREATE_UPDATE_VALIDATION_FLOW_NAME = 'BTF_Alert_Create_Update_Validations_based_on_profile';
       public static String IS_ACTIVE_VALUE {

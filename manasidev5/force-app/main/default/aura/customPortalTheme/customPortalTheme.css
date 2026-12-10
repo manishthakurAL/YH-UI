@@ -356,7 +356,7 @@
         min-height: 0 !important;
         width: 100% !important;
         overflow: visible !important;
-        -webkit-overflow-scrolling: auto !important;        
+        -webkit-overflow-scrolling: auto !important;         
     }
 
     /* Let the page itself scroll on mobile instead of trapping scroll

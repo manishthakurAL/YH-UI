@@ -909,16 +909,4 @@ public with sharing class UthCase {
         return Id.valueOf(Case.SObjectType.getDescribe().getKeyPrefix() + '0'.repeat(12 - counter.length()) + counter);
     }
 
-    public static Case buildGeneralEnquiryCaseByCaseType(Id contactId, String caseType){
-        Case caseRecord = new Case(
-            ContactId = contactId,
-            RecordTypeId = CaseDecorator.RECORD_TYPE_ID_GENERAL_ENQUIRY,
-            Status = CaseDecorator.STATUS_NEW,
-            Type = CaseDecorator.CASE_TYPE_DEVELOPMENT,
-            CaseType__c = caseType
-        );
-
-        setRequiredFields(caseRecord);
-        return caseRecord;
-    }
 }

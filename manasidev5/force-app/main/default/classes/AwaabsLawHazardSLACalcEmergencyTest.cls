@@ -289,13 +289,20 @@ private class AwaabsLawHazardSLACalcEmergencyTest {
         MetadataTriggerHandler.clearBypass(TA_Case_BU_ValidateUserPermissions.class.getName());
         caseRecord.Priority = CaseDecorator.PRIORITY_SIGNIFICANT;
         Test.startTest();
+        for(CaseMilestone milestone : UthCaseMilestone.getByCaseIdKeyedByMilestoneName(caseRecord.Id).values()) {
+            system.debug('Milestone:1 ==>' + milestone);
+            system.debug('Milestone: ==>' + milestone.MilestoneType.Name);
+        }
         MetadataTriggerHandler.bypass(TA_Case_BU_ValidateUserPermissions.class.getName());
         MetadataTriggerHandler.bypass(TA_Case_BU_AwaabReasonPriorityChangeReqd.class.getName());
         update caseRecord;
         MetadataTriggerHandler.clearBypass(TA_Case_BU_ValidateUserPermissions.class.getName());
         MetadataTriggerHandler.clearBypass(TA_Case_BU_AwaabReasonPriorityChangeReqd.class.getName());
         Test.stopTest();
-
+        for(CaseMilestone milestone : UthCaseMilestone.getByCaseIdKeyedByMilestoneName(caseRecord.Id).values()) {
+            system.debug('Milestone:2 ==>' + milestone);
+            system.debug('Milestone: ==>' + milestone.MilestoneType.Name);
+        }
         CaseMilestone emergencyInvestigateMilestone = UthCaseMilestone.getByCaseIdKeyedByMilestoneName(caseRecord.Id).get(MILESTONE_EMERGENCY_INVESTIGATION);
         Assert.isNotNull(emergencyInvestigateMilestone, 'As Inspection date is set, Emergency Investigation milestone should be retained as Milestone is completed');
         Assert.areEqual(true, emergencyInvestigateMilestone.IsCompleted, 'As Inspection date is set, Emergency Investigation milestone should be completed');

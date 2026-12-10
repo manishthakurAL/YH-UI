@@ -39,6 +39,7 @@ public inherited sharing class PermissionEvaluator {
         Boolean isValid = true;
         String recordTypeName = RecordTypeUtility.getRecordTypeDeveloperNameById(CaseDecorator.SOBJECT_TYPE_CASE, record.RecordTypeId);
         CasePermission__mdt permission = CasePermission__mdt.getInstance(recordTypeName);
+
         if (permission != null)  {  
             Boolean grantedByRecordType = false;
             

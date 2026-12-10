@@ -33,7 +33,7 @@ export default class AlertModule extends LightningElement {
 
     disconnectedCallback() {}
 
-    @wire(getAllConfigs, { viewType: 'Work Order View' })
+    @wire(getAllConfigs)
     wiredGetConfig({ error, data }) {
         if (data) {
             this.isConfigLoaded = true;

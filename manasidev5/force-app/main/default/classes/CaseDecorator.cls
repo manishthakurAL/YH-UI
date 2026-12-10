@@ -36,7 +36,7 @@ public with sharing class CaseDecorator {
     public static final String TYPE_LETTING = 'Letting';
     public static final String TYPE_SCHEMES = 'Schemes';
     public static final String TYPE_PLACE = 'Place';
-    public static final String TYPE_ABANDONED_GOODS = 'Abandoned goods';  
+    public static final String TYPE_ABANDONED_GOODS = 'Abandoned goods';	
     public static final String TYPE_ABANDONED_PROPERTIES = 'Abandoned properties';
     public static final String TYPE_RIGHT_To_RENT = 'Right to rent';
     public static final String TYPE_PERMISSION = 'Permission';
@@ -188,7 +188,7 @@ public with sharing class CaseDecorator {
     public static final String CASE_AWAABS_LAW_EDIT_ERROR_AFTER_CLOSURE = 'Only Orchard Job Number, Further Works Job Number can be changed once the case is closed';
     public static final String CASE_AWAABS_LAW_EDIT_ERROR_AFTER_CLOSURE_TL = 'Only certain fields can be changed once the case is closed';
     public static final String CASE_STATUS_AWAAB_ACTION = 'Action';
-    public static final String REASONPRIORITYCHANGE_INACCURATE_INFORMATION_PROVIDED = 'Inaccurate information provided during triage  ';  
+    public static final String REASONPRIORITYCHANGE_INACCURATE_INFORMATION_PROVIDED = 'Inaccurate information provided during triage	';	
     public static final String PRIORITY_EMERGENCY = 'Emergency';
     public static final String PRIORITY_SIGNIFICANT = 'Significant';
     public static final String CASESHARINGREASON_TENANT = 'Tenant';
@@ -223,10 +223,13 @@ public with sharing class CaseDecorator {
     public static final String CASE_INITIAL_HAZARD_LOCATION_PLAYGROUNDS = 'Playgrounds';
     public static final String DEPARTMENT_CEC = 'Customer Experience Centre';
     public static final String COMPLAINT_TYPE_POOR_COOMS = 'Poor Communication';
-    public static final String CASE_TYPE_ASBESTOS_AND_LEGIONELLA = 'Asbestos & Legionella';
-    public static final String CASE_TYPE_BUILDING_SERVICES_ELECTRICAL = 'Building Services & Electrical';
-    public static final Integer DAYS_CASE_CLOSED_7 = 7;
-    public static final Integer DAYS_CASE_CLOSED_90 = 90;
+    public static final String CASE_DATETIME_EMERGENCY_WORK_STARTED = 'DateandTimeEmergencyWorkStarted__c';
+    public static final String CASE_DATETIME_INSPECTION_COMPLETED = 'DatetimeInspectionCompleted__c';
+    public static final String CASE_DATE_REPAIR_BOOKED_WITH_CUSTOMER = 'DateRepairBookedWithCustomer__c';
+    public static final String CASE_DATE_REPORT_SENT_TO_CUSTOMER = 'DateReportSentToCustomer__c';
+    public static final String CASE_DATE_SAFETY_WORKS_COMPLETED = 'DateSafetyWorksCompleted__c';
+    public static final String CASE_DATE_RELEVANT_WORK_OR_REPAIR_BEGAN = 'DateRelevantWorkorRepairBegan__c';
+    
     
     public static final Id RECORD_TYPE_ID_COMPLAINTS{
         get{
@@ -584,66 +587,6 @@ public with sharing class CaseDecorator {
                         CASE_FIELD_REASON_NO_JOB_REQUIRED= Case.ReasonNoJobRequired__c.getDescribe().getName();
                 }
                 return CASE_FIELD_REASON_NO_JOB_REQUIRED;
-        }
-        set;
-    }
-
-    public static String CASE_DATETIME_EMERGENCY_WORK_STARTED {
-        get{
-                if(CASE_DATETIME_EMERGENCY_WORK_STARTED== null){
-                        CASE_DATETIME_EMERGENCY_WORK_STARTED= Case.DateandTimeEmergencyWorkStarted__c.getDescribe().getName();
-                }
-                return CASE_DATETIME_EMERGENCY_WORK_STARTED;
-        }
-        set;
-    }
-
-    public static String CASE_DATETIME_INSPECTION_COMPLETED {
-        get{
-                if(CASE_DATETIME_INSPECTION_COMPLETED== null){
-                        CASE_DATETIME_INSPECTION_COMPLETED= Case.DatetimeInspectionCompleted__c.getDescribe().getName();
-                }
-                return CASE_DATETIME_INSPECTION_COMPLETED;
-        }
-        set;
-    }
-
-    public static String CASE_DATE_REPAIR_BOOKED_WITH_CUSTOMER {
-        get{
-                if(CASE_DATE_REPAIR_BOOKED_WITH_CUSTOMER== null){
-                        CASE_DATE_REPAIR_BOOKED_WITH_CUSTOMER= Case.DateRepairBookedWithCustomer__c.getDescribe().getName();
-                }
-                return CASE_DATE_REPAIR_BOOKED_WITH_CUSTOMER;
-        }
-        set;
-    }
-
-    public static String CASE_DATE_REPORT_SENT_TO_CUSTOMER {
-        get{
-                if(CASE_DATE_REPORT_SENT_TO_CUSTOMER== null){
-                        CASE_DATE_REPORT_SENT_TO_CUSTOMER= Case.DateReportSentToCustomer__c.getDescribe().getName();
-                }
-                return CASE_DATE_REPORT_SENT_TO_CUSTOMER;
-        }
-        set;
-    }
-
-    public static String CASE_DATE_SAFETY_WORKS_COMPLETED {
-        get{
-                if(CASE_DATE_SAFETY_WORKS_COMPLETED== null){
-                        CASE_DATE_SAFETY_WORKS_COMPLETED= Case.DateSafetyWorksCompleted__c.getDescribe().getName();
-                }
-                return CASE_DATE_SAFETY_WORKS_COMPLETED;
-        }
-        set;
-    }
-
-    public static String CASE_DATE_RELEVANT_WORK_OR_REPAIR_BEGAN {
-        get{
-                if(CASE_DATE_RELEVANT_WORK_OR_REPAIR_BEGAN== null){
-                        CASE_DATE_RELEVANT_WORK_OR_REPAIR_BEGAN= Case.DateRelevantWorkorRepairBegan__c.getDescribe().getName();
-                }
-                return CASE_DATE_RELEVANT_WORK_OR_REPAIR_BEGAN;
         }
         set;
     }

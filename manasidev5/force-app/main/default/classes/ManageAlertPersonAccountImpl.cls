@@ -59,6 +59,25 @@ public inherited sharing class ManageAlertPersonAccountImpl implements IManageAl
         set;
     }
 
+    private Map<Id, String> caseRTByContactId{
+        get{
+            if(this.caseRTByContactId == null){
+                this.caseRTByContactId = new Map<Id, String>();
+                for(Account accountRec : this.accountNewMap.values()){
+                    if(!accountOldMap.containskey(accountRec.Id)){
+                        if(accountRec.DistinctOpenCases__pc != null && String.isNotBlank(accountRec.DistinctOpenCases__pc)){
+                            this.caseRTByContactId.put(accountRec.PersonContactId, accountRec.DistinctOpenCases__pc);
+                        }
+                    }else if(accountRec.DistinctOpenCases__pc != accountOldMap.get(accountRec.Id).DistinctOpenCases__pc){
+                        this.caseRTByContactId.put(accountRec.PersonContactId, accountRec.DistinctOpenCases__pc);
+                    }
+                }
+            }
+            return this.caseRTByContactId;
+        }
+        set;
+    }
+
     private List<Alert__c> existingAlertsList{
         get{
             if(this.existingAlertsList == null){
@@ -109,6 +128,25 @@ public inherited sharing class ManageAlertPersonAccountImpl implements IManageAl
         }
         set;
     }
+
+    private Map<Id, List<Alert__c>> existingCaseAlertByContactId{
+        get{
+            if(this.existingCaseAlertByContactId == null){
+                this.existingCaseAlertByContactId = new Map<Id, List<Alert__c>>();
+                for(Alert__c alertRec : this.existingAlertsList){
+                    if(alertRec.Category__c == AlertDecorator.CATEGORY_CASE){
+                        if(!this.existingCaseAlertByContactId.containsKey(alertRec.Contact__c)){
+                            this.existingCaseAlertByContactId.put(alertRec.Contact__c, new List<Alert__c>{alertRec});
+                        }else{
+                            this.existingCaseAlertByContactId.get(alertRec.Contact__c).add(alertRec);
+                        }
+                    }
+                }
+            }
+            return this.existingCaseAlertByContactId;
+        }
+        set;
+    }
                     
 
     private List<Alert__c> addBirthDateAlerts{
@@ -137,6 +175,19 @@ public inherited sharing class ManageAlertPersonAccountImpl implements IManageAl
         set;
     }
 
+    private List<Alert__c> addCaseAlerts{
+        get{
+            if(this.addCaseAlerts == null){
+                this.addCaseAlerts = new List<Alert__c>();
+                for(Id contactId : this.caseRTByContactId.keyset()){
+                    validateCaseAlerts(contactId);
+                }
+            }
+            return this.addCaseAlerts;
+        }
+        set;
+    }
+
     public void setUpAlerts(List<SObject> newList, List<SObject> oldList){
         this.accountNewMap = new Map<Id, Account>((List<Account>)newList);
         this.accountOldMap = oldList != null? new Map<Id, Account>((List<Account>)oldList) : new Map<Id, Account>();
@@ -149,6 +200,10 @@ public inherited sharing class ManageAlertPersonAccountImpl implements IManageAl
         
         if(!this.addDisabilityAlerts.isEmpty()){
             alertRecordsToUpsert.addAll(this.addDisabilityAlerts);
+        }
+
+        if(!this.addCaseAlerts.isEmpty()){
+            alertRecordsToUpsert.addAll(this.addCaseAlerts);
         }
 
         if(!alertRecordsToUpsert.isEmpty()){
@@ -189,7 +244,7 @@ public inherited sharing class ManageAlertPersonAccountImpl implements IManageAl
 
         if(!this.existingDisabilityAlertsByContactId.containsKey(contactId)){
             List<String> newDisabilityList = disability!=null? disability.split(';'): new List<String>();
-            addNewDisabilityAlerts(disability!=null? disability.split(';'): new List<String>(), contactId);
+            addNewDisabilityAlerts(disability.split(';'), contactId);
         }else{
             List<String> existingDisabilityList = getExistingDisability(contactId);
             List<String> newDisabilityList = disability!=null? disability.split(';'): new List<String>();
@@ -235,6 +290,69 @@ public inherited sharing class ManageAlertPersonAccountImpl implements IManageAl
             disabilityList.add(alertRec.SubCategory__c);
         }
         return disabilityList;
+    }
+
+    private void validateCaseAlerts(Id contactId){
+        String caseRT = this.accountByContactId.get(contactId).DistinctOpenCases__pc;
+
+        if(!this.existingCaseAlertByContactId.containsKey(contactId)){
+            List<String> newCaseList = caseRT!=null? caseRT.split(';'): new List<String>();
+            addNewCaseAlerts(caseRT.split(';'), contactId);
+        }else{
+            List<String> existingCaseList = getExistingCaseAlerts(contactId);
+            List<String> newCaseList = caseRT!=null? caseRT.split(';'): new List<String>();
+            List<String> caseToBeAdded = compareList(newCaseList, existingCaseList);
+            List<String> caseToBeRemoved = compareList(existingCaseList, newCaseList);   
+            if(!caseToBeAdded.isEmpty()){
+                addNewCaseAlerts(caseToBeAdded, contactId);
+            }
+            if(!caseToBeRemoved.isEmpty()){
+                updateExistingCaseAlerts(caseToBeRemoved, contactId);
+            }
+        }
+    }
+
+    private void addNewCaseAlerts(List<String> rtNames, Id contactId){
+        for(String rtName : rtNames){
+            if(rtName!=null && rtName.contains(CaseDecorator.RECORD_TYPE_COMPLAINTS)){
+                this.addCaseAlerts.add(
+                    new Alert__c(
+                        Contact__c = contactId,
+                        Type__c = AlertDecorator.TYPE_PERSON,
+                        Category__c = AlertDecorator.CATEGORY_CASE,
+                        SubCategory__c = AlertDecorator.SUB_CATEGORY_COMPLAINT,
+                        StartDate__c = system.today()                          
+                    )
+                );
+            }else if(rtName!=null && rtName.contains(CaseDecorator.RECORD_TYPE_SAFEGUARDING)){
+                this.addCaseAlerts.add(
+                    new Alert__c(
+                        Contact__c = contactId,
+                        Type__c = AlertDecorator.TYPE_PERSON,
+                        Category__c = AlertDecorator.CATEGORY_CASE,
+                        SubCategory__c = AlertDecorator.SUB_CATEGORY_SAFEGUARDING,
+                        StartDate__c = system.today()                          
+                    )
+                );
+            }
+        }
+    }    
+
+    private void updateExistingCaseAlerts(List<String> disabilities, Id contactId){
+        for(Alert__c alertRec : this.existingCaseAlertByContactId.get(contactId)){
+            if(disabilities.contains(alertRec.SubCategory__c)){
+                alertRec.EndDate__c = system.today().addDays(-1);
+                this.addCaseAlerts.add(alertRec);
+            }
+        }
+    }
+
+    private List<String> getExistingCaseAlerts(Id contactId){
+        List<String> caseList = new List<String>();
+        for(Alert__c alertRec : this.existingCaseAlertByContactId.get(contactId)){
+            caseList.add(alertRec.SubCategory__c);
+        }
+        return caseList;
     }
 
     private List<String> compareList(List<String> listOne, List<String> listTwo){

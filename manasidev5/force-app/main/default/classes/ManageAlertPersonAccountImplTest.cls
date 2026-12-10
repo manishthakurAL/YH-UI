@@ -466,4 +466,184 @@ private class ManageAlertPersonAccountImplTest {
             System.Assert.areEqual(alertInActive.get(anAlert.Id).StartDate__c, anAlert.StartDate__c, 'Start  date should not change');    
         }
     }
+
+    @IsTest
+    static void personDistinctOpenCasesScenario1(){
+        Account accountRec = UthAccount.buildPersonAccount('fNameOne', 'lNameOne');
+        insert accountRec;
+        
+        accountRec.DistinctOpenCases__pc = '::CaseComplaintsRT::';
+
+        Test.startTest();
+        update accountRec;
+        Test.stopTest();
+        
+        List<Alert__c> alertList = UthAlert.getAllByCategory(AlertDecorator.CATEGORY_CASE, true);
+        System.Assert.areEqual(1, alertList.size());
+
+        for(Alert__c alertRec : alertList){
+            System.Assert.areEqual(AlertDecorator.TYPE_PERSON, alertRec.Type__c, 'Type is not set correctly');
+            System.Assert.areEqual(AlertDecorator.CATEGORY_CASE, alertRec.Category__c, 'Category is not set correctly');
+            System.Assert.areEqual(AlertDecorator.SUB_CATEGORY_COMPLAINT, alertRec.SubCategory__c, 'Sub category is not set correctly');
+        }        
+    }
+
+    @IsTest
+    static void personDistinctOpenCasesScenario2(){
+        Account accountRec = UthAccount.buildPersonAccount('fNameOne', 'lNameOne');
+        insert accountRec;
+        
+        accountRec.DistinctOpenCases__pc = '::CaseSafeguardingRT::';
+
+        Test.startTest();
+        update accountRec;
+        Test.stopTest();
+
+        List<Alert__c> alertList = UthAlert.getAllByCategory(AlertDecorator.CATEGORY_CASE, true);
+        System.Assert.areEqual(1, alertList.size());
+
+        for(Alert__c alertRec : alertList){
+            System.Assert.areEqual(AlertDecorator.TYPE_PERSON, alertRec.Type__c, 'Type is not set correctly');
+            System.Assert.areEqual(AlertDecorator.CATEGORY_CASE, alertRec.Category__c, 'Category is not set correctly');
+            System.Assert.areEqual(AlertDecorator.SUB_CATEGORY_SAFEGUARDING, alertRec.SubCategory__c, 'Sub category is not set correctly');
+        }        
+    }
+
+    @IsTest
+    static void personDistinctOpenCasesScenario3(){
+        Account accountRec = UthAccount.buildPersonAccount('fNameOne', 'lNameOne');
+        insert accountRec;
+        
+        accountRec.DistinctOpenCases__pc = '::CaseComplaintsRT::;::CaseSafeguardingRT::';
+
+        Test.startTest();
+        update accountRec;
+        Test.stopTest();
+
+        List<Alert__c> alertList = UthAlert.getAllByCategory(AlertDecorator.CATEGORY_CASE, true);
+        System.Assert.areEqual(2, alertList.size());
+
+        for(Alert__c alertRec : alertList){
+            System.Assert.areEqual(AlertDecorator.TYPE_PERSON, alertRec.Type__c, 'Type is not set correctly');
+            System.Assert.areEqual(AlertDecorator.CATEGORY_CASE, alertRec.Category__c, 'Category is not set correctly');
+            System.Assert.isTrue(accountRec.DistinctOpenCases__pc.contains(alertRec.SubCategory__c), 'Sub category is not set correctly');
+        }        
+    }
+
+    @IsTest
+    static void personDistinctOpenCasesScenario4(){
+        Account accountRec = UthAccount.buildPersonAccount('fNameOne', 'lNameOne');
+        insert accountRec;
+        
+        accountRec.DistinctOpenCases__pc = '::CaseChangesRT::';
+
+        Test.startTest();
+        update accountRec;
+        Test.stopTest();
+
+        List<Alert__c> alertList = UthAlert.getAllByCategory(AlertDecorator.CATEGORY_CASE, true);
+        System.Assert.areEqual(0, alertList.size());       
+    }
+
+    @IsTest
+    static void personDistinctOpenCasesScenario5(){
+        Account accountRec = UthAccount.buildPersonAccount('fNameOne', 'lNameOne');
+        insert accountRec;
+        
+        accountRec.DistinctOpenCases__pc = '::CaseSafeguardingRT::;::CaseComplaintsRT::;::CaseChangesRT::';
+
+        Test.startTest();
+        update accountRec;
+        Test.stopTest();
+
+        List<Alert__c> alertList = UthAlert.getAllByCategory(AlertDecorator.CATEGORY_CASE, true);
+        System.Assert.areEqual(2, alertList.size());
+
+        for(Alert__c alertRec : alertList){
+            System.Assert.areEqual(AlertDecorator.TYPE_PERSON, alertRec.Type__c, 'Type is not set correctly');
+            System.Assert.areEqual(AlertDecorator.CATEGORY_CASE, alertRec.Category__c, 'Category is not set correctly');
+            System.Assert.isTrue(accountRec.DistinctOpenCases__pc.contains(alertRec.SubCategory__c), 'Sub category is not set correctly');
+        }        
+    }
+
+    @IsTest
+    static void personDistinctOpenCasesScenario6(){
+        Account accountRec = UthAccount.buildPersonAccount('fNameOne', 'lNameOne');
+        insert accountRec;
+        
+        accountRec.DistinctOpenCases__pc = '::CaseSafeguardingRT::;::CaseChangesRT::';
+        update accountRec;
+        
+        accountRec.DistinctOpenCases__pc = '::CaseSafeguardingRT::;::CaseComplaintsRT::;::CaseChangesRT::';
+
+        Test.startTest();
+        update accountRec;
+        Test.stopTest();
+
+        List<Alert__c> alertList = UthAlert.getAllByCategory(AlertDecorator.CATEGORY_CASE, true);
+        System.Assert.areEqual(2, alertList.size());
+
+        for(Alert__c alertRec : alertList){
+            System.Assert.areEqual(AlertDecorator.TYPE_PERSON, alertRec.Type__c, 'Type is not set correctly');
+            System.Assert.areEqual(AlertDecorator.CATEGORY_CASE, alertRec.Category__c, 'Category is not set correctly');
+            System.Assert.isTrue(accountRec.DistinctOpenCases__pc.contains(alertRec.SubCategory__c), 'Sub category is not set correctly');
+        }        
+    }
+
+    @IsTest
+    static void personDistinctOpenCasesScenario7(){
+        Account accountRec = UthAccount.buildPersonAccount('fNameOne', 'lNameOne');
+        insert accountRec;
+        
+        accountRec.DistinctOpenCases__pc = '::CaseSafeguardingRT::;::CaseComplaintsRT::;::CaseChangesRT::';
+        update accountRec;
+        
+        accountRec.DistinctOpenCases__pc = '::CaseSafeguardingRT::;::CaseChangesRT::';
+
+        Test.startTest();
+        update accountRec;
+        Test.stopTest();
+
+        List<Alert__c> alertListAll = UthAlert.getAllByCategory(AlertDecorator.CATEGORY_CASE, false);
+        System.Assert.areEqual(2, alertListAll.size());
+
+        List<Alert__c> alertList = UthAlert.getAllByCategory(AlertDecorator.CATEGORY_CASE, true);
+        System.Assert.areEqual(1, alertList.size());
+
+        for(Alert__c alertRec : alertList){
+            System.Assert.areEqual(AlertDecorator.TYPE_PERSON, alertRec.Type__c, 'Type is not set correctly');
+            System.Assert.areEqual(AlertDecorator.CATEGORY_CASE, alertRec.Category__c, 'Category is not set correctly');
+            System.Assert.areEqual(AlertDecorator.SUB_CATEGORY_SAFEGUARDING, alertRec.SubCategory__c, 'Sub category is not set correctly');
+        }        
+    }
+
+    @IsTest
+    static void personDistinctOpenCasesScenario8(){
+        Account accountRec = UthAccount.buildPersonAccount('fNameOne', 'lNameOne');
+        insert accountRec;
+        
+        accountRec.DistinctOpenCases__pc = '::CaseSafeguardingRT::;::CaseComplaintsRT::;::CaseChangesRT::';
+        update accountRec;
+        
+        accountRec.DistinctOpenCases__pc = '::CaseSafeguardingRT::;::CaseChangesRT::';
+        update accountRec;
+        
+        accountRec.DistinctOpenCases__pc = '::CaseSafeguardingRT::;::CaseComplaintsRT::;::CaseChangesRT::';
+
+        Test.startTest();
+        update accountRec;
+        Test.stopTest();
+
+        List<Alert__c> alertListAll = UthAlert.getAllByCategory(AlertDecorator.CATEGORY_CASE, false);
+        System.Assert.areEqual(3, alertListAll.size());
+
+        List<Alert__c> alertList = UthAlert.getAllByCategory(AlertDecorator.CATEGORY_CASE, true);
+        System.Assert.areEqual(2, alertList.size());
+
+        for(Alert__c alertRec : alertList){
+            System.Assert.areEqual(AlertDecorator.TYPE_PERSON, alertRec.Type__c, 'Type is not set correctly');
+            System.Assert.areEqual(AlertDecorator.CATEGORY_CASE, alertRec.Category__c, 'Category is not set correctly');
+            System.Assert.isTrue(accountRec.DistinctOpenCases__pc.contains(alertRec.SubCategory__c), 'Sub category is not set correctly');
+        }        
+    }
 }

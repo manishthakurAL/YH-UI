@@ -14,7 +14,34 @@
         "numberOfArticles" : 10,
         "showTitle" : true,
         "title" : "Support Articles",
-        "topicList" : [ ]
+        "topicList" : [ {
+          "isPublic" : false,
+          "name" : "0TOTw0000002vOnOAI"
+        }, {
+          "isPublic" : false,
+          "name" : "0TOTw0000002vOoOAI"
+        }, {
+          "isPublic" : false,
+          "name" : "0TOTw0000002vOpOAI"
+        }, {
+          "isPublic" : false,
+          "name" : "0TOTw0000002vOqOAI"
+        }, {
+          "isPublic" : false,
+          "name" : "0TOTw0000002vOrOAI"
+        }, {
+          "isPublic" : false,
+          "name" : "0TOTw0000002vOsOAI"
+        }, {
+          "isPublic" : false,
+          "name" : "0TOTw0000002vOtOAI"
+        }, {
+          "isPublic" : false,
+          "name" : "0TOTw0000002vOuOAI"
+        }, {
+          "isPublic" : false,
+          "name" : "0TOTw0000002vOvOAI"
+        } ]
       },
       "componentName" : "forceCommunity:topArticleList",
       "id" : "69df1266-8619-492c-a55a-14fdfa7167ca",
